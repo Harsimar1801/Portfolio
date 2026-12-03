@@ -1,16 +1,41 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ProjectArchive from './ProjectArchive.jsx'
-import { SkillGroups, AchievementList } from './PortfolioCards.jsx'
+import { AchievementList } from './PortfolioCards.jsx'
 
-export default function ExhibitInspection({ exhibit, onClose }) {
-  const button=useRef(null)
-  useEffect(()=>{button.current?.focus();const key=(event)=>{if(event.target?.closest?.('.milo-panel'))return;if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();onClose()}}
-    window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true)
+import TechnologyIcon from './TechnologyIcon.jsx'
+
+function SkillBranch({record}) {
+  const [selected,setSelected] = useState(record.skills[0])
+  return <div className="skill-circuit"><div role="group" aria-label={record.title} className="skill-nodes">
+    {record.skills.map(s => <button key={s.id} aria-pressed={selected.id===s.id} onClick={()=>setSelected(s)}><TechnologyIcon category={record.title}/>{s.name}</button>)}
+  </div><article className="research-notes" aria-live="polite"><h2>{selected.name}</h2><p>{selected.description}</p>
+    {selected.projects?.length ? <><h3>In the project inventory</h3><ul>{selected.projects.map(p=><li key={p.id}>{p.title} · {p.status}</li>)}</ul></> : <p>No associated project is listed for this technology.</p>}
+  </article></div>
+}
+
+export default function ExhibitInspection({ exhibit, onClose, onChamber, onRead }) {
+  const button = useRef(null)
+  const records = exhibit.records ?? [exhibit]
+  const [choice,setChoice] = useState(0)
+  const record = records[choice] ?? records[0]
+  useEffect(()=>{
+    button.current?.focus()
+    const key = event => {
+      if (event.key==='Escape' && !event.target?.closest?.('.milo-panel')) {
+        event.preventDefault(); event.stopImmediatePropagation(); onClose()
+      }
+    }
+    window.addEventListener('keydown',key,true)
+    return ()=>window.removeEventListener('keydown',key,true)
   },[onClose])
   return <div className="exhibit-backdrop"><section className="exhibit-panel portfolio-overlay" role="dialog" aria-modal="true" aria-labelledby="exhibit-title">
-    <header className="portfolio-overlay-header"><div><span className="portfolio-overline">EXHIBITION VIEW / {exhibit.section.toUpperCase()}</span><h1 id="exhibit-title">{exhibit.title}</h1><p>Inspecting a room exhibit</p></div><button ref={button} onClick={onClose} aria-label="Close exhibit">×</button></header>
-    {exhibit.type==='project' ? <ProjectArchive projects={[exhibit.project]}/> : <div className="portfolio-scroll">
-      {exhibit.type==='skills' ? <SkillGroups skills={exhibit.skills}/> : exhibit.type==='achievement' ? <AchievementList achievements={[exhibit.achievement]}/> : <><p className="exhibit-copy">{exhibit.text}</p><div className="archive-links">{exhibit.links?.map((link)=><a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}</div>{exhibit.links?.length===0&&<p>Contact links haven’t been added yet.</p>}</>}
+    <header className="portfolio-overlay-header"><div><span className="portfolio-overline">EXHIBITION VIEW / {exhibit.section.toUpperCase()}</span><h1 id="exhibit-title">{exhibit.title}</h1></div><button ref={button} onClick={onClose} aria-label="Close exhibit">×</button></header>
+    {records.length>1 && <nav className="exhibit-index" aria-label="Station records">{records.map((item,i)=><button key={item.id} onClick={()=>{setChoice(i);onRead?.(item)}} aria-pressed={choice===i}>{item.title}</button>)}</nav>}
+    {record.type==='project' ? <ProjectArchive key={record.id} projects={[record.project]} stationRect={exhibit.preview}/> : <div className="portfolio-scroll">
+      {record.type==='skills' ? <SkillBranch key={record.id} record={record}/> : record.type==='achievement' ? <AchievementList achievements={[record.achievement]}/> :
+        record.type==='timeline' ? <ol className="journey-line">{record.milestones.map(m=><li key={m.id}><h2>{m.title}</h2><p>{m.description}</p></li>)}</ol> :
+        <><p className="exhibit-copy">{record.text}</p><div className="archive-links">{record.links?.map(link=><a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}</div></>}
+      {record.id==='world-clock:resume' && <div className="archive-links resume-actions"><a href={record.links.find(link=>link.label==='Open résumé PDF')?.url ?? import.meta.env.BASE_URL+'assets/resume/portfolio-resume.pdf'} download="Harsimar-Singh-Resume.pdf">Download résumé PDF ↓</a>{onChamber && <button onClick={onChamber}>Enter clock chamber →</button>}</div>}
     </div>}
     <footer className="exhibit-footer">ESC / CLOSE · RETURN TO YOUR PLACE</footer>
   </section></div>

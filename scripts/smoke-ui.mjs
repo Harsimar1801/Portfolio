@@ -51,6 +51,8 @@ try {
   await React.act(async () => root.render(null))
   const { default: ControlsGuide } = await vite.ssrLoadModule('/src/components/ControlsGuide.jsx')
   await React.act(async () => root.render(React.createElement(ControlsGuide)))
+  assert.equal(document.querySelector('.controls-guide button').getAttribute('aria-expanded'), 'false')
+  await React.act(async () => document.querySelector('.controls-guide button').click())
   assert.match(document.querySelector('.controls-guide').textContent, /World Clock/)
   await React.act(async () => document.querySelector('.controls-guide button').click())
   assert.equal(document.querySelector('#exploration-instructions'), null, 'Guide minimizes')
@@ -86,7 +88,6 @@ try {
   await React.act(async () => root.render(null))
   const { default: BootIntro } = await vite.ssrLoadModule('/src/components/BootIntro.jsx')
   const originalImage = globalThis.Image
-  const originalContext = dom.window.HTMLCanvasElement.prototype.getContext
   const bootImages = []
   globalThis.Image = class { constructor() { bootImages.push(this) } }
   dom.window.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() {} })
@@ -110,7 +111,7 @@ try {
     dom.reconfigure({ url: `http://localhost/${hash}` })
     await React.act(async () => root.render(app()))
     assert.equal(document.querySelector('.boot-intro'), null, 'Restorable view skips intro')
-    if (hash === '#title') assert.ok([...document.querySelectorAll('button')].some((button) => button.textContent.includes('New Game')))
+    if (hash === '#title') assert.ok([...document.querySelectorAll('button')].some((button) => button.textContent.includes('Explore My World')))
     else assert.ok(document.querySelector('.test-restored-town'))
     if (hash === '#contact') assert.match(document.querySelector('#portfolio-title').textContent, /Contact/)
     if (hash === '#skills') assert.match(document.querySelector('#portfolio-title').textContent, /Developer Lab/)
@@ -146,7 +147,7 @@ try {
   window.sessionStorage.clear()
   dom.reconfigure({ url: 'http://localhost/' })
   globalThis.Image = originalImage
-  dom.window.HTMLCanvasElement.prototype.getContext = originalContext
+  dom.window.HTMLCanvasElement.prototype.getContext = () => null
   const { default: PortfolioCat } = await vite.ssrLoadModule('/src/components/PortfolioCat.jsx')
   let catSection = null
   function CatHarness() {
@@ -222,9 +223,12 @@ try {
 
   await React.act(async () => root.render(React.createElement(TitleScreen, props)))
   const buttons = [...document.querySelectorAll('.title-menu button')]
-  assert.deepEqual(buttons.map((button) => button.textContent.replace(/\d/g, '').replace('▶', '').trim()), ['New Game', 'View Portfolio', 'Settings'])
+  assert.deepEqual(buttons.map((button) => button.textContent.replace(/\d/g, '').replace('▶', '').trim()), ['Explore My World', 'Quick Portfolio', 'Download Résumé', 'Settings'])
   await React.act(async () => buttons[0].click())
-  assert.equal(newGame, 1, 'New Game button opens the game')
+  assert.equal(newGame, 0, 'Cinematic starts before gameplay')
+  assert.ok(document.querySelector('.quest-prologue'), 'Prologue appears')
+  await React.act(async () => document.querySelector('.quest-prologue button').click())
+  assert.equal(newGame, 1, 'Skip opens the game once')
   await React.act(async () => buttons[1].click())
   assert.equal(portfolio, 1, 'View Portfolio button opens the portfolio')
 
@@ -233,15 +237,27 @@ try {
   await React.act(async () => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })))
   assert.equal(buttons[0].classList.contains('selected'), true, 'ArrowUp changes selection')
   await React.act(async () => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
-  assert.equal(newGame, 2, 'Enter activates selected menu item')
+  assert.ok(document.querySelector('.quest-prologue'), 'Enter starts the cinematic')
+  await React.act(async () => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+  assert.equal(newGame, 2, 'Escape skips the selected cinematic')
 
-  await React.act(async () => buttons[2].click())
+  await React.act(async () => buttons[3].click())
   const soundSwitch = document.querySelector('[role="switch"]')
   assert.ok(soundSwitch, 'Settings opens an accessible dialog')
   await React.act(async () => soundSwitch.click())
   assert.equal(toggles, 1, 'Sound switch calls the setting action')
   await React.act(async () => root.render(React.createElement(TitleScreen, { ...props, soundEnabled: true })))
   assert.equal(document.querySelector('[role="switch"]').getAttribute('aria-checked'), 'true')
+  const weatherSelect = [...document.querySelectorAll('.graphics-controls select')].find(select => select.value === 'clear')
+  await React.act(async () => {
+    weatherSelect.value = 'rain'
+    weatherSelect.dispatchEvent(new window.Event('change', { bubbles: true }))
+  })
+  assert.equal(JSON.parse(window.localStorage.getItem('harsimar-graphics-v1')).weather, 'rain')
+  await React.act(async () => {
+    weatherSelect.value = 'clear'
+    weatherSelect.dispatchEvent(new window.Event('change', { bubbles: true }))
+  })
   await React.act(async () => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
   assert.equal(document.querySelector('[role="dialog"]'), null, 'Escape closes settings')
 
@@ -334,7 +350,7 @@ try {
   await React.act(async () => document.querySelector('[aria-label="Interact with nearby building"]').click())
   assert.equal(canvasNode.dataset.interact, '1', 'Mobile interaction reaches the game canvas')
   await React.act(async () => document.querySelector('[aria-controls="town-quest"]').click())
-  assert.equal(document.querySelector('[aria-label="Portfolio sections visited"]').value, 0, 'Quest starts at zero')
+  assert.equal(document.querySelector('[aria-label="Chapters complete"]').value, 0, 'Quest starts at zero')
   assert.equal(canvasNode.dataset.paused, 'true', 'Game pauses while a tool is open')
   await React.act(async () => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
   assert.equal(document.querySelector('#town-quest'), null, 'Escape closes the quest tracker')
@@ -404,8 +420,8 @@ try {
     assert.equal(document.querySelector('.test-canvas'), canvasNode, 'Inspection preserves the existing game instance')
   }
   await React.act(async () => document.querySelector('[aria-controls="town-quest"]').click())
-  assert.equal(document.querySelector('[aria-label="Portfolio sections visited"]').value, 5, 'Quest tracks all five opened sections')
-  await React.act(async () => document.querySelector('[aria-label="Close FIELD GUIDE"]').click())
+  assert.match(document.querySelector('#town-quest').textContent, /5 of 5 sections discovered/, 'Quest tracks all five opened sections')
+  await React.act(async () => document.querySelector('[aria-label="Close QUEST JOURNAL"]').click())
   await React.act(async () => document.querySelector('[aria-label="Return to main menu"]').click())
   assert.equal(mainMenu, 1, 'Main menu control is available from town')
   for (const hash of ['', '#unknown', '#projects/missing-project']) {

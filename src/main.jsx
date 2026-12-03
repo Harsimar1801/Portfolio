@@ -22,3 +22,7 @@ createRoot(document.getElementById('root')).render(
 )
 
 import './styles/mobile-refinement.css'
+
+import './styles/graphics-settings.css'
+
+import './styles/cinematic-menu.css'

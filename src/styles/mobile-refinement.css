@@ -108,3 +108,16 @@
   .explore-guide-slot .controls-guide #exploration-instructions { max-height: min(110px, 18dvh); overflow-y: auto; }
   .explore-guide-slot .controls-guide p { margin: 0; padding: 8px 12px; font: 12px/1.45 'DM Sans', sans-serif; }
 }
+
+@media (min-width: 951px) {
+  .game-page > .game-hud-top { min-height: 50px; padding: 3px 18px; }
+  .game-hud-brand { flex-direction: row; align-items: center; gap: 18px; }
+  .game-header-actions { gap: 6px; }
+  .game-header-actions > .mobile-more { display: block; order: 5; }
+  .hud-secondary { display: none; }
+  .hud-secondary.is-open { position: absolute; top: 100%; right: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #10212d; border: 1px solid #82758f; }
+  .hud-secondary .mobile-more { display: block; }
+  .game-page > .game-hud-bottom { min-height: 44px; padding-block: 4px; }
+  .game-hud-bottom > p { padding: 5px 12px; }
+  .explore-guide-slot { bottom: 44px; }
+}

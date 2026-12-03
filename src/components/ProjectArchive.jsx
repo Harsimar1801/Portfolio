@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
+import workshopArt from '../assets/room-items/projects.png'
 
-function ProjectPreview({ project }) {
+function ProjectPreview({ project, stationRect }) {
   const [failed, setFailed] = useState(false)
   return <div className="archive-preview">
-    {project.image && !failed ? <img draggable={false} src={project.image} alt={`Preview of ${project.title}`} onError={() => setFailed(true)} /> : <div className="archive-placeholder">
+    {project.image && !failed ? <img draggable={false} src={project.image} alt={`Preview of ${project.title}`} onError={() => setFailed(true)} /> : stationRect ? <svg className="station-preview" viewBox={stationRect.join(' ')} role="img" aria-label="Illustration of the workshop exhibit"><image href={workshopArt} width="192" height="192"/></svg> : <div className="archive-placeholder">
       <svg viewBox="0 0 64 64" width="96" height="96" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M8 10h48v34H36v8h12v4H16v-4h12v-8H8V10Zm4 4v26h40V14H12Zm8 8h8v4h-4v4h4v4h-8V22Zm16 0h8v12h-8v-4h4v-4h-4v-4Z" /></svg>
       <span>PREVIEW NOT AVAILABLE</span><p>The project details are ready to explore.</p>
     </div>}
-    <span className="archive-preview-label">PROJECT FILE / {project.id}</span>
+    <span className="archive-preview-label">{stationRect && (!project.image || failed) ? 'WORKSHOP ILLUSTRATION' : 'PROJECT FILE'} / {project.id}</span>
   </div>
 }
 
-export default function ProjectArchive({ projects, selectedProject, onSelectProject, keyboardEnabled = true }) {
+export default function ProjectArchive({ projects, selectedProject, onSelectProject, keyboardEnabled = true, stationRect }) {
   const [featuredOnly, setFeaturedOnly] = useState(false)
   const [index, setIndex] = useState(() => Math.max(0, projects.findIndex((entry) => entry.id === selectedProject)))
   const gesture = useRef(null)
@@ -63,12 +64,14 @@ export default function ProjectArchive({ projects, selectedProject, onSelectProj
         gesture.current = null
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1)
       }}>
-      <ProjectPreview key={`${project.id}:${project.image}`} project={project} />
+      <ProjectPreview key={`${project.id}:${project.image}`} project={project} stationRect={stationRect} />
       <div className="archive-details">
         <div className="card-topline"><span className="card-category">{project.category || 'PROJECT FILE'}</span><span className="card-status">{project.status}</span></div>
         <h2>{project.title}</h2>
         {project.featured && <span className="card-featured">✦ FEATURED PROJECT</span>}
+        {stationRect && <p><strong>Purpose</strong> · {project.shortDescription ?? project.description}</p>}
         <p className="archive-description">{project.description ?? project.detailedDescription ?? project.shortDescription}</p>
+        {stationRect && <p><strong>Individual contribution</strong> · {project.contribution || 'An individual contribution is not documented.'}</p>}
         {!!project.technologies.length && <div className="project-tags" aria-label="Technologies">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>}
         <div className="archive-links">
           {(project.github ?? project.githubUrl) && <a href={project.github ?? project.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}

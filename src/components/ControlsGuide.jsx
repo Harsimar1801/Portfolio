@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
 // Page-session preference only: a reload offers the guide again.
-let minimized = null
+let minimized = true
 
 export default function ControlsGuide() {
-  const [collapsed, setCollapsed] = useState(() => minimized ?? Boolean(window.matchMedia?.('(pointer: coarse), (max-width: 700px), (max-width: 950px) and (max-height: 500px)').matches))
+  const [collapsed, setCollapsed] = useState(minimized)
   return <aside className={`controls-guide${collapsed ? ' is-collapsed' : ''}`} aria-label="Exploration controls">
     <button type="button" aria-expanded={!collapsed} aria-controls="exploration-instructions"
       onClick={() => { minimized = !collapsed; setCollapsed(minimized) }}>

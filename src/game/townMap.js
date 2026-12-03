@@ -1,16 +1,29 @@
 // Authored town layout. All coordinates are world pixels; one ground tile is 16px.
 export const WORLD = { width: 672, height: 512, tile: 16 }
 export const PLAYER_START = { x: 336, y: 336 }
-export const MOVEMENT_SPEED = { town: 110, interior: 143 } // world pixels / second
-// One connected road network; building spurs share the main road's 32px width.
-export const PATHS = [
-  [264,144,32,336], [96,200,448,32], [32,240,624,32],
-  [144,320,368,32], [144,320,32,160], [440,320,32,160],
-  [320,296,32,56], [96,448,416,32],
-  [96,144,32,88], [456,160,32,72],
-  [384,216,32,136],
+export const MOVEMENT_SPEED = 110 // world pixels / second
+// Each lane is a hand-placed centerline and shoulder radius in world pixels.
+export const LANES = [
+  [14, [[112,143],[112,215],[143,232],[199,239],[240,226],[278,221],[305,236]]],
+  [12, [[280,143],[280,182],[263,205],[278,221]]],
+  [15, [[356,234],[395,210],[435,209],[469,194],[472,160]]],
+  [12, [[384,274],[430,262],[483,267],[537,249],[590,256],[659,256]]],
+  [13, [[160,441],[162,459],[216,453],[235,431],[236,383],[264,354],[299,344],[336,336]]],
+  [12, [[336,336],[369,349],[378,375],[376,411],[389,443],[421,459],[456,455],[456,439]]],
+  [8, [[112,215],[84,225],[68,243],[40,248]]],
+  [8, [[537,249],[551,227],[554,202],[568,184],[586,173]]],
 ]
-export function isRoadAt(x, y) { return PATHS.some(([px,py,w,h]) => x >= px && x < px+w && y >= py && y < py+h) }
+const segments = LANES.flatMap(([radius,points]) => points.slice(1).map(([x,y],i) => {
+  const [ax,ay]=points[i], dx=x-ax, dy=y-ay
+  return {ax,ay,dx,dy,len:dx*dx+dy*dy,radius}
+}))
+export function isRoadAt(x,y) {
+  if (((x-336)/72)**2 + ((y-276)/71)**2 <= 1) return true
+  return segments.some(({ax,ay,dx,dy,len,radius}) => {
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/len))
+    return (x-ax-t*dx)**2+(y-ay-t*dy)**2 <= radius*radius
+  })
+}
 export const INTERACTION_RANGE = 42
 export const CRYSTAL_PICKUP_RANGE = 13
 
@@ -51,11 +64,26 @@ export const RIVER = { x: 590, w: 48, bridgeTop: 232, bridgeBottom: 280 }
 export const LANDMARK = { x: 300, y: 237, w: 72, h: 66 }
 export const RESUME_POINT = { x: LANDMARK.x + LANDMARK.w / 2, y: LANDMARK.y + LANDMARK.h + 12 }
 
+// Short horizontal slices share water edges between drawing and collision.
+export const riverBands = Array.from({length: WORLD.height / 8}, (_,i) => {
+  const y=i*8, bridge=y>=RIVER.bridgeTop && y<RIVER.bridgeBottom
+  const bend=bridge ? 0 : Math.round(9*Math.sin((y-256)/46)+5*Math.sin((y-256)/25))
+  return {x:RIVER.x+bend,y,w:RIVER.w+(bridge?0:Math.round(5*Math.sin(y/37))),h:8,bridge}
+})
+export const DOCK = {x:577,y:164,w:29,h:18}
+export const FURNISHINGS = [
+  {kind:'bench',x:241,y:285,w:27,h:7}, {kind:'bench',x:546,y:175,w:25,h:7},
+  {kind:'rock',x:193,y:306,w:17,h:9}, {kind:'rock',x:526,y:318,w:23,h:10},
+  {kind:'rock',x:69,y:244,w:13,h:7}, {kind:'rock',x:368,y:183,w:17,h:9},
+]
 export const SOLIDS = [
   ...BUILDINGS.map(({ x, y, w, h }) => ({ x, y, w, h })),
   ...TREES.map(({ x, y }) => ({ x: x - 10, y: y - 7, w: 20, h: 15 })),
   ...FENCES,
-  { x: RIVER.x, y: 0, w: RIVER.w, h: RIVER.bridgeTop },
-  { x: RIVER.x, y: RIVER.bridgeBottom, w: RIVER.w, h: WORLD.height - RIVER.bridgeBottom },
+  ...FURNISHINGS,
+  ...riverBands.filter(b => !b.bridge).map(b => {
+    const left = b.y >= DOCK.y-4 && b.y+8 <= DOCK.y+DOCK.h+2 ? Math.max(b.x,DOCK.x+DOCK.w) : b.x
+    return {x:left,y:b.y,w:b.w-(left-b.x),h:b.h}
+  }),
   { x: LANDMARK.x + 15, y: LANDMARK.y + 18, w: 42, h: 42 },
 ]

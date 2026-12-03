@@ -1,0 +1,42 @@
+.graphics-panel {
+  position: absolute;
+  z-index: 45;
+  top: 56px;
+  right: max(8px, env(safe-area-inset-right));
+  width: min(350px, calc(100% - 16px));
+  max-height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  background: #10212d;
+  color: #d9d9d1;
+  border: 2px solid #82758f;
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.graphics-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.graphics-panel-heading h2 { font: bold 14px 'Space Mono', monospace; color: #ecd5ac; }
+.graphics-panel-heading button {
+  min-width: 44px;
+  min-height: 44px;
+  background: #223549;
+  color: #f4e2c1;
+  border: 1px solid #82758f;
+}
+.settings-panel { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.graphics-controls { margin: 14px 0 4px; min-width: 0; padding: 10px; border: 1px solid #536776; }
+.graphics-controls legend { color: #ecd5ac; padding: 0 4px; font: 12px 'Space Mono', monospace; }
+.graphics-selects { display: grid; gap: 6px; }
+.graphics-selects label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.graphics-controls select {
+  min-height: 44px;
+  padding-inline: 8px;
+  color-scheme: dark;
+  background: #172939;
+  color: #eee3cc;
+  border: 1px solid #627b83;
+  font: inherit;
+}
+.graphics-controls label { font-size: 14px; }
+.graphics-toggle { display: flex; min-height: 44px; gap: 10px; align-items: center; }
+.graphics-toggle input { width: 18px; height: 18px; accent-color: #8cc1bd; }
+
+.graphics-controls .graphics-note { margin: 10px 0 2px; font-size: 12px; color: #b0c2cb; }

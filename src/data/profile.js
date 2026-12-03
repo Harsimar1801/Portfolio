@@ -3,6 +3,7 @@ import { defineProfile } from './validate.js'
 // Portfolio information supplied by Harsimar. Empty URLs mean unavailable.
 export const profile = defineProfile({
   "name": "Harsimar Singh",
+  "headline": "Computer Science student · VIT Vellore",
   "role": "B.Tech in Computer Science and Engineering, CSE Core",
   "education": "Vellore Institute of Technology, Vellore (VIT Vellore)",
   "introduction": "Learning software engineering through hands-on projects.",

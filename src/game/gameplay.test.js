@@ -4,12 +4,11 @@ import { movementVector, canStandAt, isTextEntry, nearResume } from './movement.
 import { PLAYER_START, MOVEMENT_SPEED, BUILDINGS, isRoadAt } from './townMap.js'
 import { resumeExhibit } from '../data/resume.js'
 
-test('all eight directions use equal normalized speed in town and every interior', () => {
-  for (const interior of [false,true]) for (const x of [-1,0,1]) for (const y of [-1,0,1]) {
-    const {dx,dy}=movementVector({left:x<0,right:x>0,up:y<0,down:y>0},16,interior)
-    assert.ok(Math.abs(Math.hypot(dx,dy)-(x||y ? MOVEMENT_SPEED[interior?'interior':'town']*.016 : 0))<1e-9)
+test('all eight directions use the shared normalized walking speed', () => {
+  for (const x of [-1,0,1]) for (const y of [-1,0,1]) {
+    const {dx,dy}=movementVector({left:x<0,right:x>0,up:y<0,down:y>0},16)
+    assert.ok(Math.abs(Math.hypot(dx,dy)-(x||y ? MOVEMENT_SPEED*.016 : 0))<1e-9)
   }
-  assert.equal(MOVEMENT_SPEED.interior/MOVEMENT_SPEED.town,1.3)
   assert.deepEqual(movementVector({left:true,right:true,up:true,down:true},16),{dx:0,dy:0})
   assert.ok(canStandAt(PLAYER_START.x,PLAYER_START.y))
   assert.equal(isTextEntry({closest:()=>({})}),true)

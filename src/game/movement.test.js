@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILDINGS, PLAYER_START, WORLD } from './townMap.js'
+import { BUILDINGS, PLAYER_START, WORLD, riverBands } from './townMap.js'
 import { canStandAt, movePlayer, nearbyBuilding } from './movement.js'
 import { navigation } from '../data/navigation.js'
 
@@ -14,7 +14,9 @@ test('spawn and four cardinal moves are valid', () => {
 test('buildings, trees, and river banks stop movement', () => {
   assert.deepEqual(movePlayer({ x: 112, y: 150 }, 0, -4), { x: 112, y: 150 })
   assert.deepEqual(movePlayer({ x: 185, y: 48 }, 0, -2), { x: 185, y: 48 })
-  assert.deepEqual(movePlayer({ x: 583, y: 100 }, 2, 0), { x: 583, y: 100 })
+  const bank = { x: riverBands[12].x - 6, y: 100 }
+  assert.ok(canStandAt(bank.x, bank.y))
+  assert.deepEqual(movePlayer(bank, 2, 0), bank)
 })
 
 test('bridge is passable and world edges hold the player', () => {

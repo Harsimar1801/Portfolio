@@ -1,0 +1,192 @@
+.qp {
+  --step: polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px));
+  isolation: isolate;
+  background: #080f1d;
+  scrollbar-color: #49606e #0b1624;
+}
+.qp-landscape {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background: linear-gradient(90deg,#080f1dd6,#080f1df2 48%,#080f1dcd), url('../assets/moonlit-valley.webp') left 43% / max(175vw,1450px) auto;
+}
+.qp-landscape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/moonlit-valley.webp') center bottom / max(160%,1000px) auto;
+  mask-image: linear-gradient(transparent 71%, #0004);
+}
+.qp-header {
+  background: #0b1422;
+  border: 0;
+  border-bottom: 3px double #5c5960;
+  box-shadow: 0 3px #060c17;
+}
+.qp .qp-brand { color: #fff1ce; text-shadow: 2px 2px #3b364a; }
+.qp nav [aria-current]::after {
+  bottom: 1px;
+  height: 5px;
+  clip-path: polygon(0 0,100% 0,100% 2px,calc(50% + 3px) 2px,calc(50% + 3px) 100%,calc(50% - 3px) 100%,calc(50% - 3px) 2px,0 2px);
+}
+.qp :is(.qp-header,.qp-hero,.qp-study) .qp-button:not(:focus-visible) { clip-path: var(--step); }
+.qp :is(.qp-header,.qp-hero) .qp-button { min-height: 44px; }
+.qp .qp-hero { position: relative; padding: 0 0 clamp(40px,6vw,90px); }
+.qp-cover { position: relative; isolation: isolate; overflow: visible; min-height: clamp(490px,43vw,640px); background: none; }
+.qp .qp-scene {
+  right: 50%;
+  width: calc(100% + 48px);
+  top: 0;
+  transform: translateX(50%);
+  mask-image: linear-gradient(#000 76%,transparent 100%);
+}
+.qp-cover-copy {
+  width: min(100%,590px);
+  padding: clamp(16px,3vw,48px);
+  padding-left: clamp(4px,2vw,28px);
+}
+.qp-cover-copy::before {
+  inset-inline: -24px;
+  background: linear-gradient(90deg,#080f1df5 0%,#080f1ddc 24%,#080f1d83 44%,transparent 66%);
+  mask-image: linear-gradient(#000 75%, transparent);
+}
+.qp-cover-copy h1 { font-size: clamp(34px,4.8vw,69px); text-shadow: 4px 4px #433d58; }
+.qp-encounter { display: flex; align-items: end; gap: 18px; min-width: 0; }
+.qp-encounter-stage { position: relative; isolation: isolate; flex: none; }
+.qp-encounter-stage .qp-portrait { width: 102px; height: auto; aspect-ratio: 24/34; background: none; border: 0; position: relative; }
+.qp-encounter-stage .qp-portrait img { width: 100%; }
+.qp-encounter-stage .qp-look { display: none; position: absolute; inset: 0; opacity: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .qp-encounter-stage .qp-look { display: block; animation: qp-resident-look 9s step-end infinite; }
+  .qp-encounter-stage .qp-portrait:has(.qp-look) > img:first-child { animation: qp-resident-idle 9s step-end infinite; }
+  .qp-encounter-about .qp-portrait img { animation-delay: -3s; }
+  @keyframes qp-resident-look { 0%,100% { opacity: 0; } 84% { opacity: 1; } 95% { opacity: 0; } }
+  @keyframes qp-resident-idle { 0%,95%,100% { opacity: 1; } 84% { opacity: 0; } }
+}
+.qp-encounter-stage > .qp-item { position: absolute; z-index: -1; }
+.qp-bubble {
+  position: relative;
+  isolation: isolate;
+  padding: 14px 19px;
+  align-self: center;
+}
+.qp-bubble::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #142133;
+  box-shadow: inset 0 2px #665b5c, inset 0 -2px #07111b;
+  clip-path: var(--step);
+}
+.qp-bubble::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: -11px;
+  top: 48%;
+  background: #142133;
+  clip-path: polygon(0 0,100% 0,100% 100%,66% 100%,66% 66%,33% 66%,33% 33%,0 33%);
+}
+.qp-bubble p { max-width: 45ch; color: #f1e9da; }
+.qp-encounter-town {
+  width: fit-content; max-width: 100%;
+  margin: -14px 0 0 clamp(0px,7vw,105px);
+  position: relative;
+}
+.qp-encounter-town .qp-encounter-stage > .qp-item { width: 42px; height: 52px; bottom: 7px; left: -20px; }
+.qp-encounter-town .qp-bubble { margin-left: -10px; }
+.qp .qp-study { padding-block: clamp(28px,5vw,68px); border-top: 3px double #6a605b; }
+.qp-study .qp-emblem { background: none; border: 0; box-shadow: none; }
+.qp-study .qp-about { grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); gap: clamp(22px,6vw,100px); }
+.qp-study .qp-story { grid-column: 1; grid-row: 1; padding: 8px 0 0; }
+.qp-study .qp-story p { max-width: 60ch; line-height: 1.65; }
+.qp-study .qp-tags li { background: #161d2b; border: 0; border-left: 2px solid #736353; }
+.qp-encounter-about { flex-direction: column; align-items: center; justify-content: start; gap: 0; }
+.qp-encounter-about .qp-encounter-stage {
+  width: min(100%,330px); min-height: 237px;
+  display: grid; place-items: end center;
+}
+.qp-encounter-about .qp-encounter-stage::before {
+  content: ''; position: absolute; inset: 0 -15px -8px; z-index: -2;
+  background: url('../assets/interiors/about.webp') center 19% / cover;
+  mask-image: linear-gradient(90deg,transparent,#000 25% 75%,transparent);
+  opacity: .23;
+  image-rendering: pixelated;
+}
+.qp-encounter-about .qp-encounter-stage > .qp-item:first-child { width: 106px; height: 148px; bottom: 34px; left: 7%; }
+.qp-encounter-about .qp-encounter-stage > .qp-item:nth-child(2) { width: 43px; height: 82px; bottom: 10px; right: 12%; }
+.qp-encounter-about .qp-portrait { margin-left: 30px; }
+.qp-encounter-about .qp-bubble { margin-top: -1px; max-width: 370px; }
+.qp-encounter-about .qp-bubble::after { left: 50%; top: -11px; transform: rotate(90deg); }
+.qp-study .qp-records { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 60px; margin-top: 32px; padding-top: 20px; border-top: 3px double #514c50; }
+.qp-study .qp-records > div + div { margin: 0; }
+.qp-study-gallery {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.qp-developer-portrait { width: min(100%, 254px); text-align: center; }
+.qp-portrait-frame {
+  padding: 12px;
+  clip-path: var(--step);
+  background: #6a4836;
+  border: 4px solid #af8055;
+  box-shadow: inset 0 0 0 2px #d4ad75,inset 0 0 0 6px #3c2d2c;
+}
+.qp-portrait-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #253146;
+  image-rendering: pixelated;
+}
+.qp-developer-portrait figcaption {
+  display: inline-block;
+  padding: 7px 11px;
+  background: #372a2b;
+  color: #edc995;
+  border-bottom: 2px solid #98704e;
+  font: 9px/1.6 var(--pixel);
+}
+.qp-study-gallery .qp-encounter-about {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.qp-study-gallery .qp-encounter-stage { width: 118px; min-height: 0; }
+.qp-study-gallery .qp-encounter-stage::before { content: none; }
+.qp-study-gallery .qp-portrait { margin-left: 16px; }
+.qp-study-gallery .qp-encounter-stage > .qp-item:first-child {
+  width: 35px;
+  height: 66px;
+  bottom: 5px;
+  left: -1px;
+}
+.qp-study-gallery .qp-bubble::after { left: -11px; top: 48%; transform: none; }
+@media (max-width:760px) {
+  .qp-cover { min-height: 0; }
+  .qp .qp-scene { right: auto; width: 100%; transform: none; mask-image: linear-gradient(#000 82%,transparent); }
+  .qp-cover-copy { width: auto; padding: 6px 0 4px; }
+  .qp-cover-copy h1 { font-size: clamp(22px,6.3vw,34px); }
+  .qp-encounter-town { margin: 20px 0 0; gap: 8px; }
+  .qp-encounter-town .qp-portrait { width: 78px; }
+  .qp-encounter-town .qp-encounter-stage > .qp-item { width: 24px; height: 33px; bottom: 6px; left: -7px; }
+  .qp-encounter-town .qp-bubble { margin: 0; }
+  .qp-bubble { padding: 12px; }
+  .qp-bubble p { font-size: 14px; }
+  .qp-study .qp-about,.qp-study .qp-records { grid-template-columns: 1fr; }
+  .qp-study .qp-story { grid-row: auto; }
+  .qp-encounter-about .qp-encounter-stage { min-height: 180px; }
+  .qp-encounter-about .qp-encounter-stage::before { inset-inline: 0; }
+  .qp-encounter-about .qp-bubble { width: 100%; }
+  .qp-developer-portrait { width: min(70%, 240px); }
+  .qp-study-gallery .qp-encounter-stage { width: 84px; }
+  .qp-study-gallery .qp-portrait { margin-left: 6px; }
+  .qp-study-gallery .qp-portrait { width: 78px; }
+  .qp-study-gallery .qp-encounter-stage > .qp-item:first-child { width: 24px; height: 44px; }
+}

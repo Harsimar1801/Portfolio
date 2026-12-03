@@ -4,3 +4,21 @@
 .exhibit-footer{flex:none;padding:12px;text-align:center;color:#c5b18d;font:10px/1.5 monospace;border-top:1px solid #4b5268}
 .room-exit-button{border-color:#b59e80!important;color:#edcf9d!important}
 @media(max-width:620px){.exhibit-backdrop .portfolio-overlay-header{padding:14px}.exhibit-backdrop h1{font-size:24px}.exhibit-copy{font-size:16px}.exhibit-footer{font-size:9px}}
+
+.exhibit-index,.skill-nodes,.resume-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+.exhibit-index {flex:none;padding:.7rem 1rem;background:#102232;border-bottom:1px solid #46606a;max-height:25dvh;overflow:auto}
+.exhibit-index button,.skill-nodes button,.resume-actions button {border:1px solid #506e78;background:#182c39;color:#d6e4e2;padding:.55em .8em;font:inherit;cursor:pointer}
+.exhibit-index [aria-pressed=true],.skill-nodes [aria-pressed=true] {background:#25424b;color:#f5deb1;border-color:#c9b482}
+.skill-circuit {max-width:58rem;margin:auto}
+.skill-nodes {border-left:2px solid #668e95;padding-left:1rem}
+.skill-nodes button span {margin-right:.5em;color:#95cecf}
+.research-notes {margin-top:1.2rem;border-top:2px solid #4e7176;padding:1rem;background:#152b37}
+.journey-line {border-left:2px solid #b09575;margin-left:1.5rem;padding-left:1.5rem}
+.journey-line li {padding:.3rem .3rem 1rem}
+.journey-line p {white-space:pre-line}
+.resume-actions {margin-top:1rem}
+@media(max-width:640px){.skill-nodes button,.exhibit-index button,.resume-actions button{min-height:44px}.exhibit-index{flex-wrap:nowrap}.exhibit-index button{flex:none}}
+.skill-nodes button {display:inline-flex;align-items:center;gap:.5rem}
+.skill-nodes svg {color:#8dd4d3}
+.station-preview {width:100%;height:100%;min-height:0;image-rendering:pixelated;background:#192332}
+.exhibit-panel .station-preview image {image-rendering:pixelated}

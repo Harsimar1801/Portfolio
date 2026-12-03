@@ -10,6 +10,11 @@ export function saveSession(key, value) {
   try { window.sessionStorage.setItem(key, JSON.stringify(value)) } catch { /* Optional storage. */ }
 }
 export function parseRoute(hash) {
+  if (hash === '#portfolio') return { screen:'professional', section:null, project:null }
+  if (hash.startsWith('#portfolio/')) {
+    const section = hash.slice('#portfolio/'.length)
+    return section === 'resume' || navigation.some(item => item.id === section) ? { screen:'professional', section, project:null } : null
+  }
   if (hash === '#title') return { screen: 'title', section: null, project: null }
   if (hash === '#town') return { screen: 'game', section: null, project: null }
   const [section, encodedProject, ...extra] = hash.replace(/^#/, '').split('/')

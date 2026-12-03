@@ -1,0 +1,38 @@
+
+.game-page #town-quest,.game-page #journey-finale {
+  width:min(480px,calc(100vw - 24px));box-sizing:border-box;
+  font:15px/1.48 'DM Sans',sans-serif;text-transform:none;letter-spacing:normal;
+  background:#112333;color:#edf1e8;border:2px solid #a99777;z-index:45;
+}
+.game-page #journey-finale {position:fixed;inset:0;margin:auto;height:fit-content;max-height:85dvh;box-shadow:0 0 0 100vmax #06122199}
+#town-quest .town-tool-heading,#journey-finale .town-tool-heading{position:sticky;top:-17px;background:#112333;padding:10px 0;z-index:1}
+.journey-rank,#town-quest h3{color:#9eddd4;margin:14px 0 6px;font:600 15px/1.5 'Space Mono',monospace}
+#town-quest details{background:#182e40;border:1px solid #40576b;margin:6px 0;padding:0 12px}
+#town-quest details[open]{border-color:#ba9d69;padding-bottom:12px}
+#town-quest summary{cursor:pointer;padding:12px 0}
+#town-quest strong{float:right;color:#f4ce8a}
+#town-quest small{color:#aad7cf;font-size:14px}
+#town-quest label{display:block;padding:14px 0}
+#town-quest button,.journey-actions>*{display:inline-grid;place-items:center;background:#213e48;color:#f2e8d2;border:1px solid #698489;min-height:44px;padding:6px 10px;text-decoration:none;cursor:pointer}
+.journey-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.journey-actions>*:hover,#town-quest button:hover{border-color:#ffd488}
+.journey-badges{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.journey-badges span{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#203447;color:#ffda91;font:14px 'DM Sans',sans-serif}
+.journey-track,.journey-toast{position:absolute;z-index:8;background:#102233f5;color:#e4ece9;border:1px solid #72928f;padding:9px 12px;font:14px/1.45 'DM Sans',sans-serif;text-align:left}
+.journey-track{top:64px;left:12px;max-width:min(265px,80vw);cursor:pointer}
+.journey-track b,.journey-toast b{display:block;color:#ffda91}
+.journey-toast{top:65px;right:12px;pointer-events:none;border-color:#d6af73;max-width:80vw}
+.journey-track small{display:block;color:#a5d9cf}
+@media(max-width:700px){.journey-track{top:110px}.journey-toast{top:112px}}
+@media(prefers-reduced-motion:no-preference){.journey-toast.motion,#journey-finale.motion{animation:reward-in .22s ease-out}}
+@keyframes reward-in{from{opacity:.4;transform:translateY(-5px)}}
+
+.game-progress button {background:#193341;color:#f2cf8e;border:1px solid #506d75;padding:5px 10px;font:inherit;cursor:pointer}
+.game-page #journey-finale {padding:clamp(16px,3vw,28px);box-shadow:5px 5px #081524;overflow:auto}
+#journey-finale::backdrop {background:#061221aa}
+#journey-finale .town-tool-heading {top:0}
+#town-quest summary::marker {color:#e6bd7b}
+#town-quest summary strong {margin-left:.5rem}
+#town-quest button:focus-visible,#journey-finale :focus-visible,.journey-track:focus-visible {outline:2px solid #ffda91;outline-offset:2px}
+@media(max-width:700px){.journey-track:has(+ .journey-toast){visibility:hidden}}
+@media(max-height:460px){.journey-track,.journey-toast{top:54px;max-width:34vw;font-size:12px;padding:5px}}

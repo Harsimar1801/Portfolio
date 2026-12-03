@@ -1,0 +1,19 @@
+.resident-dialogue { position:fixed; inset:auto 0 max(1rem,env(safe-area-inset-bottom)); margin:0 auto; width:min(38rem,calc(100% - 1.5rem)); max-height:65dvh; overflow:auto; box-sizing:border-box; padding:1rem 1.2rem; color:#eff0e3; background:#112333; border:2px solid #b7a381; box-shadow:inset 0 0 0 3px #273d50,4px 4px #0a1522; font:1rem/1.45 'DM Sans',sans-serif; }
+.resident-dialogue::backdrop { background:#07132127; }
+.resident-dialogue header {display:flex;align-items:center;gap:.75rem}
+.resident-dialogue canvas {width:48px;height:48px;image-rendering:pixelated;background:#263e49;border-bottom:2px solid #a99572}
+.resident-dialogue h2 {font-size:1.25rem;margin:0;color:#ffda99}
+.resident-dialogue small,.resident-dialogue footer {font: .75rem/1.4 'Space Mono',monospace;color:#a6cbca}
+.resident-dialogue button {border:1px solid #567175;background:#203849;color:#e9f1e9;min-height:42px;padding:.35rem .75rem;cursor:pointer}
+.resident-dialogue header button {margin-left:auto;align-self:flex-start;min-width:42px}
+.resident-line {white-space:pre-line;margin:.7rem 0;min-height:2.8em}
+.resident-line {display:grid}
+.resident-line::before,.resident-line>span {grid-area:1/1}
+.resident-line::before {content:attr(data-line) ' ▸';visibility:hidden}
+.resident-line b {color:#f1c583}
+@media(min-width:1200px){.resident-dialogue{left:clamp(1rem,3vw,4rem);right:auto;width:min(38rem,42vw)}}
+.resident-choices {display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.resident-dialogue button:is(:hover,:focus-visible) {outline:2px solid #eac782;outline-offset:1px;color:#ffe7b3}
+@media(max-height:540px){.resident-dialogue{max-height:87dvh}.resident-dialogue canvas{width:32px;height:32px}}
+
+.resident-choices a {display:inline-flex;align-items:center;min-height:42px;box-sizing:border-box;padding:.35rem .75rem;border:1px solid #567175;color:#bce2de;background:#203849}.resident-choices a:focus-visible {outline:2px solid #eac782}

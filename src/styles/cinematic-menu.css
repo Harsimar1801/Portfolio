@@ -1,0 +1,58 @@
+.cinematic-menu { justify-content: flex-start; background: #19243a; }
+.overlook-camera,.overlook-shade { position: absolute; inset: 0; pointer-events: none; }
+.overlook-camera { z-index: -2; transform-origin: 72% 55%; }
+.overlook-art { display:block; width:100%; height:100%; object-fit:cover; object-position:65% center; image-rendering:pixelated; }
+.overlook-shade { z-index:-1; background:linear-gradient(90deg,#10192ced 0%,#10192c9c 28%,#10192c16 53%,transparent 68%),linear-gradient(0deg,#0c172ba8,transparent 32%); }
+.cinematic-menu .title-content { width: min(610px,49vw); align-items:flex-start; text-align:left; margin-left:6vw; padding:24px 0; animation:cinematic-title 650ms ease-out both; }
+.cinematic-menu .title-content h1 { font-size:clamp(22px,4vw,60px); letter-spacing:-.08em; color:#fff1d7; text-shadow:0 0 24px #e7ac7550,4px 4px #504260,7px 7px #101b32; }
+.cinematic-menu .title-content h1 span { color:#d0b4e2; }
+.cinematic-menu .title-subtitle { color:#e7b98f; font-size:clamp(8px,1.15vw,15px); margin-top:20px; }
+.cinematic-menu .title-rule { margin:22px 0 20px; }
+.title-crystal { width:10px; height:16px; clip-path:polygon(50% 0,100% 40%,100% 60%,50% 100%,0 60%,0 40%); background:linear-gradient(90deg,#b9f1d9 50%,#76adc6 50%); animation:crystal-hover 3s ease-in-out infinite alternate; }
+.cinematic-menu .title-menu { width:min(384px,100%); gap:3px; padding:8px; border-color:#af8a8e; background:#111f35dc; box-shadow:0 0 0 3px #212c46,5px 6px 0 #121c30cc; }
+.cinematic-menu .title-menu button { grid-template-columns:28px 1fr 18px; min-height:49px; padding:0 10px; font:700 clamp(13px,1.38vw,18px) 'Space Mono',monospace; transition:background 160ms,border-color 160ms,color 160ms; }
+.cinematic-menu .title-menu button.selected,.cinematic-menu .title-menu button:focus-visible { background:#593f50be; border-color:#d7ae84; }
+.cinematic-menu .title-menu button:focus-visible { outline:2px solid #f4ce9b; outline-offset:1px; }
+.menu-number { font-size:10px; color:#bba6bc; }
+.cinematic-menu .selected .menu-pointer { animation:crystal-hover 1s ease-in-out infinite alternate; }
+.cinematic-menu .settings-panel { scrollbar-color:#65768a #172537; }
+.cinematic-menu .settings-backdrop[hidden] { display:none; }
+.cinematic-menu .settings-panel .music-controls { margin-top:12px; gap:9px; }
+.cinematic-menu .music-controls button,.quest-prologue button { min-height:44px; border:1px solid #b1969d; color:#fff1d7; background:#29384f; padding:0 12px; font:12px 'Space Mono',monospace; }
+.is-entering .overlook-camera { animation:valley-dolly 5.6s ease-in both; }
+.is-entering .title-content { animation:cinematic-exit 450ms ease-out both; }
+.quest-prologue { position:absolute; right:max(22px,env(safe-area-inset-right)); bottom:max(62px,env(safe-area-inset-bottom)); left:max(22px,env(safe-area-inset-left)); z-index:18; display:flex; align-items:end; justify-content:space-between; gap:14px; color:#f8e7cf; }
+.quest-prologue > div { max-width:580px; padding:10px 16px; background:#101a30ed; border:1px solid #a48998; animation:prologue-in 750ms ease both; }
+.quest-prologue p { margin:6px 0; font:clamp(13px,1.5vw,17px)/1.45 'Space Mono',monospace; }
+.quest-prologue button { flex:none; }
+@keyframes cinematic-title { from { opacity:0; transform:translateY(8px); } }
+@keyframes cinematic-exit { to { opacity:0; transform:translateY(-8px); } }
+@keyframes valley-dolly { 0% { transform:scale(1); } 78% { opacity:1; } 100% { transform:scale(1.85) translateY(-5%); opacity:0; } }
+@keyframes crystal-hover { to { transform:translateY(-3px); } }
+@keyframes prologue-in { from { opacity:0; transform:translateY(8px); } }
+@keyframes hud-arrival { from { opacity:0; } }
+@media (prefers-reduced-motion:no-preference) { .game-arrival .game-hud { animation:hud-arrival 420ms ease both; } }
+@media (max-width:700px) {
+  .cinematic-menu { align-items:flex-end; }
+  .overlook-camera { bottom:27%; transform-origin:55% 58%; }
+  .overlook-art { object-position:81% center; }
+  .overlook-shade { background:linear-gradient(0deg,#111831 5%,#111831cc 34%,#11183122 60%,transparent 83%); }
+  .cinematic-menu .title-content { margin-inline:auto; width:min(380px,calc(100% - 36px)); padding:12px 0 max(62px,env(safe-area-inset-bottom)); }
+  .cinematic-menu .title-content h1 { font-size:clamp(22px,7.1vw,32px); }
+  .cinematic-menu .title-subtitle { margin-top:12px; }
+  .cinematic-menu .title-rule { margin:12px 0; }
+  .cinematic-menu .title-menu button { min-height:44px; }
+  .cinematic-menu .title-hint { display:none; }
+  .quest-prologue { flex-direction:column; }
+}
+@media (max-height:500px) {
+  .cinematic-menu .title-content { padding-block:8px; }
+  .cinematic-menu .title-content h1 { font-size:clamp(18px,5vw,30px); }
+  .cinematic-menu .title-subtitle { margin-top:7px; }
+  .cinematic-menu .title-rule { display:none; }
+  .cinematic-menu .title-menu { margin-top:12px; padding:4px; }
+  .cinematic-menu .title-menu button { min-height:44px; }
+  .cinematic-menu .title-hint { display:none; }
+}
+.cinematic-menu.is-reduced * { animation:none !important; transition:none !important; }
+@media (prefers-reduced-motion:reduce) { .cinematic-menu * { animation:none !important; transition:none !important; } }

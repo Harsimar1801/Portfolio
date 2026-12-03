@@ -12,3 +12,14 @@ Build toward a cinematic 2.5D pixel-art RPG portfolio through explicitly approve
 8. Run relevant tests and visually inspect affected screens. Record unverified behavior explicitly. Use `npm test`, `npm run test:ui`, and `npm run build` for a full baseline.
 9. Keep completion reports concise and factual.
 10. Implement only the requested phase. Treat pending work as context until explicitly scoped.
+
+## Permanent playable character design
+
+The main character wears a traditional Sikh dastar, preferably navy blue, and has a fair skin tone rendered with natural pixel-art shading. Preserve these traits across all facing directions, every walk and idle frame, portraits, loading screens, and future cinematic artwork whenever the character appears. Use the approved gameplay head masks as the registration reference for animation. See [the character art conventions](docs/DESIGN_SYSTEM.md#main-character).
+
+## Residents and dialogue
+
+Design human gameplay characters as contemporary Indian characters, including Sikh and non-Sikh residents of different ages, complexions and professions. Use the approved directional dastar folds for turbaned characters and keep clothing and headwear consistent in motion and portraits. Separate fictional resident identities from portfolio facts. Source professional claims and actions from the existing portfolio records.
+
+## Quick Portfolio and the RPG
+Quick Portfolio is the scrollable website edition of the same town. Use the approved protagonist, resident definitions, portrait painter, dialogue and room assets for their corresponding chapters. Keep portfolio records authoritative in both modes. Offer direct, keyboard-accessible access to every professional action.

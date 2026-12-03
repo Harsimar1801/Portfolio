@@ -1,16 +1,19 @@
+import { createResidents, targetScore } from './residentWorld.js'
+import { getGraphics } from './graphicsSettings.js'
+import { createTownAtmosphere } from './townAtmosphere.js'
 import { readSession, saveSession, GAME_KEY } from '../data/visitState.js'
 import { validateTownSnapshot } from './restoreTown.js'
 import Phaser from 'phaser'
-import { BUILDINGS, CRYSTALS, PLAYER_START, WORLD } from './townMap.js'
+import { BUILDINGS, CRYSTALS, RESUME_POINT, PLAYER_START, WORLD } from './townMap.js'
 import { movePlayer, nearbyBuilding, movementVector, isTextEntry, nearResume } from './movement.js'
 import { resumeExhibit } from '../data/resume.js'
 import { nearbyCrystal } from './collectibles.js'
-import { cameraViewport } from './viewport.js'
+import { cameraViewport, interiorViewport } from './viewport.js'
 import { drawTown, placeTownSigns, TOWN_ATLAS } from './townArt.js'
 import { createRoom, moveInRoom, nearbyExhibit } from './interiors.js'
 import { drawInterior } from './interiorArt.js'
 
-export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () => false, onCollect = () => {}, getVirtualInput = () => ({}), getHudInsets = () => ({ top: 76, bottom: 64 }), onRoomChange = () => {}) {
+export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () => false, onCollect = () => {}, getVirtualInput = () => ({}), getHudInsets = () => ({ top: 76, bottom: 64 }), onRoomChange = () => {}, getJourney = () => ({crystalKey:"",questGivers:[]})) {
   return class TownScene extends Phaser.Scene {
     constructor() {
       super('town')
@@ -20,17 +23,14 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
       this.crystalSprites = new Map()
     }
 
+    get reducedMotion() { return this.motionQuery?.matches || getGraphics().reducedMotion }
+
     create() {
       this.cameras.main.setBackgroundColor('#172338')
       const art = drawTown(this)
-      this.water = art.water
       this.signs = art.signs
       this.buildingSprites = art.buildings
       this.motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-      const updateMotion = () => { this.reducedMotion = this.motionQuery?.matches ?? false }
-      updateMotion()
-      this.motionQuery?.addEventListener('change', updateMotion)
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.motionQuery?.removeEventListener('change', updateMotion))
       this.buildingSprites.forEach(({ building, sprite }) => {
         // Atlas-alpha hit testing follows roof, chimney, walls and foundation,
         // excluding transparent padding and the translucent cast shadow.
@@ -45,12 +45,13 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
       })
       this.drawCrystals()
       this.avatar = this.add.image(this.player.x, this.player.y, TOWN_ATLAS, 'player-down-0').setOrigin(.5, 29 / 34)
+      this.walkDistance = 0
+      this.residents = createResidents(this,'town')
       this.drawAvatar()
+      this.atmosphere = createTownAtmosphere(this, art)
+      this.atmosphere.update(0,this.reducedMotion)
       this.cameras.main.setBounds(0, 0, WORLD.width, WORLD.height)
-      this.cameras.main.startFollow(this.avatar, true, 0.13, 0.13)
-      // Look slightly north of the player so the plaza and building entrances
-      // stay in view on shorter desktop screens.
-      this.cameras.main.setFollowOffset(0, 64)
+      this.cameras.main.startFollow(this.avatar, true, 0.11, 0.11)
       this.messageTimer = null
       this.refreshPrompt()
       this.handleResize(this.scale.gameSize)
@@ -81,6 +82,7 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
       document.addEventListener('visibilitychange', onVisibility)
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         save()
+        this.roomArt?.destroy()
         window.removeEventListener('pagehide', save)
         document.removeEventListener('visibilitychange', onVisibility)
       })
@@ -107,32 +109,38 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
       this.buildingSprites.forEach(({sprite}) => sprite.clearTint())
       for (const direction of ['up','down','left','right']) getVirtualInput()[direction] = false
       this.townPosition = { ...this.player }
+      this.residents.destroy()
       this.townObjects = this.children.list.filter((object) => object !== this.avatar).map((object) => ({ object, visible: object.visible }))
       this.townObjects.forEach(({ object }) => object.setVisible(false))
       this.room = createRoom(section)
-      this.roomArt = drawInterior(this, this.room)
+      this.roomArt = drawInterior(this, this.room, exhibit => {
+        if (!isPaused()) onNavigate({ exhibit })
+      }, () => this.exitRoom(), () => {
+        if (!this.reducedMotion) this.cameras.main.fadeIn(160,10,18,30)
+        this.showMessage(this.room.title.toUpperCase() + ' · SELECT A DIAMOND OR APPROACH AND PRESS E')
+      }, () => this.setPrompt('ROOM ART COULD NOT LOAD · EXIT AND RE-ENTER TO RETRY'))
+      this.residents = createResidents(this,section)
       this.player = { ...this.room.spawn }
       this.avatar.setPosition(this.player.x,this.player.y)
       this.input.keyboard.resetKeys()
       this.messageTimer?.remove(); this.messageTimer=null
-      this.cameras.main.setFollowOffset(0,0)
       this.handleResize(this.scale.gameSize)
-      if (!this.reducedMotion) this.cameras.main.fadeIn(180,10,18,30)
       onRoomChange({ id: section, title: this.room.title })
       this.refreshPrompt()
     }
 
     exitRoom() {
       if (!this.room || isPaused()) return
-      this.roomArt.objects.forEach((object) => object.destroy())
+      this.residents.destroy()
+      this.roomArt.destroy()
       this.roomArt=null; this.room=null
       this.townObjects.forEach(({object,visible}) => object.setVisible(visible))
+      this.residents = createResidents(this,'town')
       this.townObjects=null
       this.player={ ...this.townPosition }
       this.avatar.setPosition(this.player.x,this.player.y)
       this.input.keyboard.resetKeys()
       this.messageTimer?.remove(); this.messageTimer=null
-      this.cameras.main.setFollowOffset(0,64)
       this.handleResize(this.scale.gameSize)
       if (!this.reducedMotion) this.cameras.main.fadeIn(180,10,18,30)
       onRoomChange(null)
@@ -141,7 +149,7 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
 
     drawCrystals() {
       for (const crystal of CRYSTALS) {
-        const sprite = this.add.image(crystal.x, crystal.y, TOWN_ATLAS, 'crystal').setOrigin(.5, 18 / 23).setDepth(crystal.y)
+        const sprite = this.add.image(crystal.x, crystal.y, TOWN_ATLAS, 'crystal').setOrigin(.5, 18 / 23).setDepth(crystal.y).setData('restY',crystal.y)
         this.crystalSprites.set(crystal.id, sprite)
       }
     }
@@ -150,14 +158,31 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
       const crystal = nearbyCrystal(this.player, this.collectedCrystals)
       if (!crystal) return
       this.collectedCrystals.add(crystal.id)
-      this.crystalSprites.get(crystal.id)?.destroy()
-      this.crystalSprites.delete(crystal.id)
+      this.appliedCrystals=undefined
+      this.crystalSprites.get(crystal.id)?.setVisible(false)
+      this.gesture('pickup')
       onCollect(crystal.id)
       this.showMessage(`FOUND ${crystal.name.toUpperCase()}`)
     }
 
     drawAvatar(step = 0) {
       this.avatar.setFrame(`player-${this.facing}-${step}`).setDepth(this.player.y + 5)
+    }
+
+    gesture(pose) {
+      if(this.reducedMotion)return
+      this.actionPose=pose
+      this.actionUntil=this.time.now+240
+      this.drawAvatar(pose)
+    }
+
+    conversationTarget() {
+      let point
+      if(this.room) {
+        point=nearbyExhibit(this.room,this.player)
+        if(!point && Math.hypot(this.player.x-this.room.exit.x,this.player.y-this.room.exit.y)<32)point=this.room.exit
+      } else point=nearResume(this.player)?RESUME_POINT:nearbyBuilding(this.player)?.door
+      return this.residents.nearest(this.player,this.facing,point?targetScore(this.player,this.facing,point):Infinity)
     }
 
     showMessage(message) {
@@ -174,24 +199,42 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
 
     refreshPrompt() {
       if (this.messageTimer) return
+      const person=this.conversationTarget()
+      this.residents.mark(person,person && getJourney().questGivers.includes(person.person.id))
+      if(person) {
+        this.roomArt?.select(null)
+        this.setPrompt('E · TALK · '+person.person.name)
+        return
+      }
       if (this.room) {
         const exhibit=nearbyExhibit(this.room,this.player)
         const atExit=Math.hypot(this.player.x-this.room.exit.x,this.player.y-this.room.exit.y)<32
         this.setPrompt(exhibit ? `E · INSPECT · ${exhibit.title}` : atExit ? 'E · EXIT TO TOWN' : `${this.room.title} · EXPLORE DISPLAYS · ESC TO EXIT`)
-        this.roomArt.frames.forEach(({exhibit:entry,outline})=>outline.setVisible(entry.id===exhibit?.id))
+        this.roomArt.select(exhibit)
         return
       }
       const nearby = nearbyBuilding(this.player)
-      this.setPrompt(nearResume(this.player) ? 'E · VIEW RÉSUMÉ · WORLD CLOCK' : nearby ? `E / TAP INTERACT  ·  ${nearby.name}` : 'MOVE · WASD / ARROWS / D-PAD · R TO RETURN')
+      this.setPrompt(nearResume(this.player) ? 'E · VIEW RÉSUMÉ · WORLD CLOCK' : nearby ? `E / INTERACT · ENTER ${nearby.name}` : (this.player.x > 535 ? 'RIVERSIDE · FOOTBRIDGE & LOOKOUT' : 'TOWN LANES · SELECT A HOUSE TO ENTER'))
+    }
+
+    talkTo(actor) {
+      if(isPaused())return
+      this.gesture('reach')
+      this.residents.greet(actor)
+      this.events.emit('resident:conversation',actor.person.id)
+      onNavigate({resident:actor.person})
     }
 
     interact() {
-      if (isPaused()) return
+      if (isPaused() || isTextEntry(document.activeElement)) return
+      const person=this.conversationTarget()
+      if(person){this.talkTo(person);return}
+      this.gesture('reach')
       if (this.room) {
         const exhibit=nearbyExhibit(this.room,this.player)
         if (exhibit) onNavigate({ exhibit })
         else if(Math.hypot(this.player.x-this.room.exit.x,this.player.y-this.room.exit.y)<32)this.exitRoom()
-        else this.showMessage('APPROACH A WALL DISPLAY · E TO INSPECT')
+        else this.showMessage('SELECT A MARKED OBJECT OR APPROACH IT AND PRESS E')
         return
       }
       if (nearResume(this.player)) { onNavigate({ exhibit: resumeExhibit() }); return }
@@ -201,53 +244,68 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
     }
 
     update(time, delta) {
-      if (!this.room) placeTownSigns(this, this.signs, this.hudInsets)
-      const waterFrame = this.reducedMotion ? 0 : Math.floor(time / 350) % 4
-      if (waterFrame !== this.waterFrame) {
-        this.water.setFrame(`water-${waterFrame}`)
-        this.waterFrame = waterFrame
+      if (document.hidden) return
+      const {crystalKey}=getJourney()
+      if(!this.room && this.appliedCrystals!==crystalKey){
+        this.appliedCrystals=crystalKey
+        this.collectedCrystals=new Set(crystalKey.split(',').filter(Boolean))
+        for(const [id,sprite] of this.crystalSprites)sprite.setVisible(!this.collectedCrystals.has(id))
       }
+      if (!this.room) {
+        placeTownSigns(this, this.signs, this.hudInsets)
+        this.atmosphere.update(delta,this.reducedMotion)
+      } else this.roomArt.animate(time,getGraphics(),this.reducedMotion)
       if (isPaused()) {
+        if(this.actionUntil && this.actionUntil<=time){this.actionUntil=0;this.drawAvatar()}
         this.input.keyboard.resetKeys()
         return
       }
+      this.residents.tick(delta,this.reducedMotion)
       const virtual = getVirtualInput()
       const left = this.cursors.left.isDown || this.keys.A.isDown || Boolean(virtual.left)
       const right = this.cursors.right.isDown || this.keys.D.isDown || Boolean(virtual.right)
       const up = this.cursors.up.isDown || this.keys.W.isDown || Boolean(virtual.up)
       const down = this.cursors.down.isDown || this.keys.S.isDown || Boolean(virtual.down)
-      const { dx, dy } = movementVector({left,right,up,down},delta,Boolean(this.room))
+      const { dx, dy } = movementVector({left,right,up,down},delta)
       if (dx) this.facing = dx < 0 ? 'left' : 'right'
       else if (dy) this.facing = dy < 0 ? 'up' : 'down'
       if (dx || dy) {
-        const next = this.room ? moveInRoom(this.room,this.player,dx,dy) : movePlayer(this.player, dx, dy)
+        const travel=(point,x,y)=>this.room?moveInRoom(this.room,point,x,y):movePlayer(point,x,y)
+        // Share each accepted axis with both the world and resident collision checks.
+        let next=travel(this.player,dx,0)
+        if(!this.residents.allows(this.player,next))next={...this.player}
+        const vertical=travel(next,0,dy)
+        if(this.residents.allows(next,vertical))next=vertical
         const moving = next.x !== this.player.x || next.y !== this.player.y
         if (moving) {
+          this.walkDistance+=Math.hypot(next.x-this.player.x,next.y-this.player.y)
           this.player = next
           this.avatar.setPosition(next.x, next.y)
         }
-        this.drawAvatar(moving && !this.reducedMotion ? Math.floor(time / 160) % 2 : 0)
+        this.drawAvatar(this.actionUntil>time?this.actionPose:moving && !this.reducedMotion ? [0,1,0,-1][Math.floor(this.walkDistance/5)%4] : 0)
         this.refreshPrompt()
         if (!this.room) this.collectCrystal()
-      } else this.drawAvatar()
+      } else {
+        this.drawAvatar(this.actionUntil>time?this.actionPose:!this.reducedMotion && time%2800>2100?'breath':0)
+        if(!(this.nextPrompt>time)){this.refreshPrompt();this.nextPrompt=time+120}
+      }
     }
 
     handleResize(gameSize) {
       const width = Math.max(1, gameSize.width)
       const height = Math.max(1, gameSize.height)
-      const viewport = cameraViewport(width, height)
-      if (this.room) {
-        viewport.width=Math.min(width,this.room.width*viewport.zoom)
-        viewport.height=Math.min(height,this.room.height*viewport.zoom)
-        viewport.x=Math.floor((width-viewport.width)/2)
-        viewport.y=Math.floor((height-viewport.height)/2)
-      }
+      const viewport = this.room ? interiorViewport(width, height, this.room) : cameraViewport(width, height)
       this.hudInsets = getHudInsets()
       this.hudInsets.controls = (this.hudInsets.controls ?? []).map((rect) => ({ left: rect.left - viewport.x, right: rect.right - viewport.x, top: rect.top - viewport.y, bottom: rect.bottom - viewport.y }))
       this.cameras.main.setViewport(viewport.x, viewport.y, viewport.width, viewport.height)
       this.cameras.main.setZoom(viewport.zoom)
-      this.cameras.main.setBounds(0, 0, this.room?.width ?? WORLD.width, this.room?.height ?? WORLD.height)
-      this.cameras.main.centerOn(this.player.x, this.player.y - (this.room ? 0 : 64))
+      const bounds = viewport.bounds ?? { x: 0, y: 0, ...WORLD }
+      this.cameras.main.setBounds(bounds.x, bounds.y, bounds.width, bounds.height)
+      this.roomArt?.frame(bounds)
+      // Keep the plaza in view without pushing the player below short screens.
+      const lookAhead = this.room ? 0 : Math.min(84, Math.floor(height / viewport.zoom / 4))
+      this.cameras.main.setFollowOffset(0, lookAhead)
+      this.cameras.main.centerOn(this.player.x, this.player.y - lookAhead)
     }
   }
 }

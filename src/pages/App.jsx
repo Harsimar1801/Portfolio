@@ -1,9 +1,11 @@
+import QuickPortfolio from './QuickPortfolio.jsx'
 import { useCallback, useEffect, useState } from 'react'
 import BootIntro from '../components/BootIntro.jsx'
 import TitleScreen from '../components/TitleScreen.jsx'
 import GamePage from './GamePage.jsx'
 import PortfolioCat from '../components/PortfolioCat.jsx'
 import { restoreVisit, parseRoute, saveSession, VISIT_KEY, GAME_KEY } from '../data/visitState.js'
+import { getGraphics } from '../game/graphicsSettings.js'
 import { playUiTone } from '../game/sound.js'
 
 export default function App({ GameComponent = GamePage }) {
@@ -11,9 +13,10 @@ export default function App({ GameComponent = GamePage }) {
   const [bootComplete, setBootComplete] = useState(Boolean(initial))
   const finishBoot = useCallback(() => setBootComplete(true), [])
   const [chatOpen, setChatOpen] = useState(false)
+  const [arrival, setArrival] = useState(false)
   const [screen, setScreen] = useState(initial?.screen ?? 'title')
   const [portfolioOpen, setPortfolioOpen] = useState(Boolean(initial?.section))
-  const [selectedSection, setSelectedSection] = useState(initial?.section ?? 'about')
+  const [selectedSection, setSelectedSection] = useState(initial?.section ?? null)
   const [selectedProject, setSelectedProject] = useState(initial?.project ?? null)
   const [soundEnabled, setSoundEnabled] = useState(() => {
     try { return typeof window !== 'undefined' && window.localStorage.getItem('harsimar-sound') === 'on' } catch { return false }
@@ -23,7 +26,7 @@ export default function App({ GameComponent = GamePage }) {
     if (!bootComplete) return undefined
     const navigate = () => {
       const route = parseRoute(window.location.hash) ?? { screen: 'title', section: null, project: null }
-      setSelectedSection(route.section ?? 'about')
+      setSelectedSection(route.section)
       setSelectedProject(route.project)
       setPortfolioOpen(Boolean(route.section))
       setScreen(route.screen)
@@ -38,7 +41,9 @@ export default function App({ GameComponent = GamePage }) {
 
   useEffect(() => {
     if (!bootComplete) return
-    const route = screen === 'title' ? '#title' : portfolioOpen ? `#${selectedSection}${selectedSection === 'projects' && selectedProject ? `/${encodeURIComponent(selectedProject)}` : ''}` : '#town'
+    let route = screen === 'title' ? '#title' : '#town'
+    if (screen === 'professional') route = selectedSection ? '#portfolio/' + selectedSection : '#portfolio'
+    else if (portfolioOpen) route = `#${selectedSection}${selectedSection === 'projects' && selectedProject ? `/${encodeURIComponent(selectedProject)}` : ''}`
     saveSession(VISIT_KEY, { route })
   }, [bootComplete, screen, portfolioOpen, selectedSection, selectedProject])
 
@@ -60,6 +65,7 @@ export default function App({ GameComponent = GamePage }) {
   }
 
   function openGame() {
+    setArrival(!getGraphics().reducedMotion)
     saveSession(GAME_KEY, null)
     saveSession('harsimar-exhibit-v1', null)
     updateHash('town')
@@ -76,6 +82,7 @@ export default function App({ GameComponent = GamePage }) {
   }
 
   function openTitle() {
+    setArrival(false)
     updateHash('title')
     playUiTone(soundEnabled, 'select')
     setPortfolioOpen(false)
@@ -97,5 +104,7 @@ export default function App({ GameComponent = GamePage }) {
 
   if (!bootComplete) return <BootIntro onComplete={finishBoot} backdrop={<TitleScreen disabled soundEnabled={soundEnabled} />} />
 
-  return <>{screen === 'title' ? <TitleScreen onNewGame={openGame} onPortfolio={() => openPortfolio()} soundEnabled={soundEnabled} onToggleSound={toggleSound} /> : <GameComponent selectedProject={selectedProject} onSelectProject={selectProject} assistantOpen={chatOpen} onTitle={openTitle} onPortfolio={() => openPortfolio()} onSection={openPortfolio} portfolioOpen={portfolioOpen} selectedSection={selectedSection} onSelectSection={selectSection} onClosePortfolio={closePortfolio} soundEnabled={soundEnabled} onToggleSound={toggleSound} />}<PortfolioCat open={chatOpen} onOpenChange={setChatOpen} onNavigate={openPortfolio} /></>
+  if (screen === 'professional') return <QuickPortfolio section={selectedSection} />
+
+  return <>{screen === 'title' ? <TitleScreen onNewGame={openGame} onPortfolio={() => { updateHash('portfolio'); setSelectedSection(null); setScreen('professional') }} soundEnabled={soundEnabled} onToggleSound={toggleSound} /> : <GameComponent arrival={arrival} selectedProject={selectedProject} onSelectProject={selectProject} assistantOpen={chatOpen} onTitle={openTitle} onPortfolio={() => openPortfolio()} onSection={openPortfolio} portfolioOpen={portfolioOpen} selectedSection={selectedSection} onSelectSection={selectSection} onClosePortfolio={closePortfolio} soundEnabled={soundEnabled} onToggleSound={toggleSound} />}<PortfolioCat open={chatOpen} onOpenChange={setChatOpen} onNavigate={openPortfolio} /></>
 }

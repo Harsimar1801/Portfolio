@@ -1,5 +1,4 @@
-// Original 24×34 player artwork. Head registration stays fixed in both walk
-// frames; only sleeves, hands and feet alternate. Light comes from upper left.
+// Original 24×34 frames share one registered head per direction.
 const palette = {
   o:'#121c30', s:'#172d62', b:'#244793', m:'#3968bd', h:'#7198dc',
   k:'#b67b60', t:'#daa17b', f:'#efbd90',
@@ -44,7 +43,19 @@ const heads = {
   ],
 }
 
-export function drawPlayer({rect:r,oval}, direction, step) {
+export function drawDastarHead(r, direction, colors = {}) {
+  const side = direction === 'left' || direction === 'right'
+  const rows = heads[side ? 'left' : direction]
+  const inks = { ...palette, ...colors }
+  rows.forEach((row,y) => [...row].forEach((pixel,x) => {
+    if (inks[pixel]) r(3+(direction==='right'?17-x:x), y, 1, 1, inks[pixel])
+  }))
+}
+
+export const playerPoses = [0, 1, -1, 'breath', 'reach', 'pickup']
+export function drawPlayer({rect:r,oval}, direction, pose = 0) {
+  const step = typeof pose === 'number' ? pose : 0
+  const lift = pose === 'breath' ? 1 : 0
   const side = direction === 'left' || direction === 'right'
   oval(4,28,16,4,'#101a2b88')
   // Trousers and leather shoes, with separated legs and small warm soles.
@@ -58,13 +69,18 @@ export function drawPlayer({rect:r,oval}, direction, step) {
   r(7,25,11,2,'#223b4c')
   if(direction==='down') {r(11,18,3,7,'#d5c3a1');r(10,20,1,5,'#1e394c');r(14,20,1,5,'#1e394c');r(14,23,1,1,'#caa775')}
   if(direction==='up') {
-    r(8,17,9,8,'#694e44');r(9,18,7,5,'#a27b59');r(9,18,7,1,'#cfac7c');r(11,22,3,2,'#775d4b')
+    const y=17-lift-Math.abs(step)
+    r(8,y,9,8,'#694e44');r(9,y+1,7,5,'#a27b59')
+    r(9,y+1,7,1,'#cfac7c');r(11,y+5,3,2,'#775d4b')
   }
   const arms=side ? [direction==='left'?14:6] : [4,18]
-  for(const x of arms){const swing=x<12?step:-step;r(x,18+swing,3,6,'#1d394a');r(x,18+swing,2,4,'#5c8389');r(x,23+swing,3,3,'#b77f62');r(x,23+swing,2,2,'#e5b48a')}
+  for(const x of arms) {
+    const reaching=pose==='reach' && (side || x>12)
+    const gesture=pose==='pickup'?4:reaching?3:0
+    const y=18+(x<12?step:-step)-lift-gesture
+    r(x,y,3,6,'#1d394a');r(x,y,2,4,'#5c8389')
+    r(x,y+5,3,3,'#b77f62');r(x,y+5,2,2,'#e5b48a')
+  }
   // Draw the complete head last so beard follows the jaw and overlaps collar.
-  const rows=heads[side?'left':direction]
-  rows.forEach((row,y)=>[...row].forEach((pixel,x)=>{
-    if(palette[pixel])r(3+(direction==='right'?17-x:x),y,1,1,palette[pixel])
-  }))
+  drawDastarHead(r,direction)
 }

@@ -1,10 +1,10 @@
 import { BUILDINGS, INTERACTION_RANGE, SOLIDS, WORLD, MOVEMENT_SPEED, RESUME_POINT } from './townMap.js'
 
-export function movementVector(input, delta, interior = false) {
+export function movementVector(input, delta) {
   const x = Number(Boolean(input.right)) - Number(Boolean(input.left))
   const y = Number(Boolean(input.down)) - Number(Boolean(input.up))
   const length = Math.hypot(x,y) || 1
-  const distance = Math.min(delta,32) * MOVEMENT_SPEED[interior ? 'interior' : 'town'] / 1000
+  const distance = Math.min(delta,32) * MOVEMENT_SPEED / 1000
   return { dx: x / length * distance, dy: y / length * distance }
 }
 export function isTextEntry(target) { return Boolean(target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) }
