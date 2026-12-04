@@ -2,12 +2,15 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  overflow: hidden;
+  overflow: auto;
   isolation: isolate;
-  background: #061124;
-  color: #f9e2aa;
+  display: grid;
+  place-items: center;
+  background: #121315;
+  color: #e8ddc6;
   font-family: 'Press Start 2P', monospace;
-  --gold: #d6a45d;
+  --amber: #c88e55;
+  --terminal: #8ad88d;
 }
 .boot-intro.is-fading { animation: boot-dissolve var(--boot-fade-duration) ease-out both; }
 @keyframes boot-dissolve {
@@ -17,134 +20,151 @@
 .boot-scene {
   position: absolute;
   z-index: -1;
-  left: 50%;
-  top: 50%;
-  width: min(100%, 177.47dvh);
-  aspect-ratio: 1670 / 941;
-  transform: translate(-50%, -50%);
-}
-.boot-landscape { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-.boot-scene::after {
-  content: '';
-  position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #060d2099, transparent 32%), linear-gradient(180deg, #06112424, transparent 30%);
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
-.boot-brand,.boot-progress {
-  position: absolute;
-  left: 54%;
-  transform: translateX(-50%);
+.boot-console {
+  width: min(49vw, 96dvh, 790px);
   text-align: center;
-  width: min(92%, 840px);
+  padding-block: 20px;
+  margin-top: -3dvh;
 }
-.boot-brand { top: 15%; }
-.boot-crest { display: block; width: clamp(36px,5vw,72px); margin: 0 auto 15px; color: #e7b775; }
+.boot-crest {
+  display: block;
+  width: clamp(32px, 5vw, 78px);
+  margin: 0 auto 12px;
+  color: var(--terminal);
+}
 .boot-brand h1 {
   margin: 0;
-  font-size: clamp(24px,4.6vw,73px);
-  letter-spacing: -.08em;
-  line-height: 1.3;
-  color: #ffdb91;
-  text-shadow: 0 3px #ac662f, 0 6px #573534, 3px 8px #07152a;
+  padding: 14px 8px;
+  border: 2px solid #6d604f;
+  box-shadow: inset 0 0 0 3px #181819;
+  background: #141515;
+  font-size: clamp(17px, min(3.35vw, 6.6dvh), 56px);
+  line-height: 1.35;
+  letter-spacing: -.075em;
+  text-shadow: 2px 3px #3b3028;
 }
-.boot-brand h1 span { color: #bcefff; text-shadow: 0 3px #4e8aaf, 0 6px #264873, 3px 8px #07152a; }
+.boot-brand h1 span { color: var(--terminal); text-shadow: 2px 3px #274330; }
 .boot-brand p {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px,2vw,28px);
-  margin: 19px auto 0;
-  font-size: clamp(8px,1.15vw,17px);
+  gap: clamp(10px, 1.6vw, 24px);
+  margin: 15px auto 0;
+  color: #cbb497;
+  font-size: clamp(7px, 1vw, 13px);
   line-height: 1.7;
-  color: #ffe3ac;
-  text-shadow: 2px 2px #07152a;
+  letter-spacing: .08em;
 }
 .boot-brand p::before,.boot-brand p::after {
   content: '';
-  width: clamp(14px,7vw,106px);
-  height: 5px;
-  background: var(--gold);
-  clip-path: polygon(0 40%,92% 40%,96% 0,100% 50%,96% 100%,92% 60%,0 60%);
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--amber);
+  clip-path: polygon(33% 0,66% 0,66% 33%,100% 33%,100% 66%,66% 66%,66% 100%,33% 100%,33% 66%,0 66%,0 33%,33% 33%);
 }
-.boot-brand p::after { transform: scaleX(-1); }
 .boot-progress {
-  bottom: 9%;
-  left: 55%;
-  width: min(82%,468px);
-  padding: 12px 16px 9px;
-  background: #071427eb;
-  border-block: 1px solid #ad8155;
-  box-shadow: 0 4px #071224a8;
+  width: min(85%, 580px);
+  margin: clamp(28px, 7dvh, 88px) auto 0;
 }
-.boot-track {
-  position: relative;
-  height: 24px;
-  background: #071123;
-  border: 3px solid #805132;
-  box-shadow: 0 0 0 1px #ffd18a, inset 0 0 0 1px #deb16c, 0 4px #321f29;
-  padding: 2px;
+.boot-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+.boot-track,.boot-percent { background: #111514; border: 2px solid #69745b; min-height: 36px; }
+.boot-track { position: relative; }
+.boot-percent {
+  display: grid;
+  place-items: center;
+  min-width: 6ch;
+  padding-inline: 8px;
+  color: var(--terminal);
+  font-size: clamp(9px, 1.25vw, 16px);
 }
-.boot-crystals {
+.boot-segments {
   position: absolute;
-  inset: 2px;
+  inset: 5px;
   overflow: hidden;
-  background: repeating-linear-gradient(90deg,#17283c 0 4%,#091528 4% 5%);
+  background: repeating-linear-gradient(116deg, #252a27 0 13px, #131714 13px 17px);
 }
-.boot-crystals::before,.boot-crystals::after {
+.boot-segments::before {
   content: '';
   position: absolute;
   inset: 0;
+  background: repeating-linear-gradient(116deg, #8ad88d 0 13px, #18271e 13px 17px);
   clip-path: inset(0 calc(100% - var(--progress)) 0 0);
-  transition: clip-path 150ms ease-out;
+  transition: clip-path 90ms linear;
 }
-.boot-crystals::before {
-  background: repeating-linear-gradient(90deg, transparent 0 4%, #12263a 4% 5%),
-    repeating-linear-gradient(130deg,#4582ba 0 7px,#a3e7ef 7px 10px,#53b8d0 10px 16px);
-  box-shadow: inset 0 2px #baf3ee, inset 0 -3px #24547e;
+.boot-status {
+  min-height: 1.65em;
+  margin: 18px 0 0;
+  color: #e0d69e;
+  font: 400 clamp(12px, 1.5vw, 18px)/1.5 'Space Mono', monospace;
 }
-.boot-crystals::after {
-  background: linear-gradient(108deg,transparent 35%,#e0fcfa70 50%,transparent 66%) no-repeat;
-  background-size: 45% 100%;
-  animation: boot-shimmer 3.8s linear infinite;
+.boot-status::before { content: '> '; color: var(--terminal); }
+.boot-status::after {
+  content: '';
+  display: inline-block;
+  width: .65em;
+  height: .9em;
+  margin-left: .55em;
+  vertical-align: -.08em;
+  background: var(--terminal);
+  animation: boot-cursor 1.3s step-end infinite;
 }
-.boot-report { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 12px; text-align: left; font-size: 10px; line-height: 1.7; }
-.boot-status { margin: 0; color: #e5ecf4; font: 600 13px/1.4 system-ui, sans-serif; }
-.is-ready .boot-track { box-shadow: 0 0 0 2px #ffe4a1, inset 0 0 0 1px #ffe4a1; }
-.is-ready .boot-crystals::before,.is-ready .boot-crystals::after { transition: none; }
-.is-ready .boot-status { color: #ffe4a1; }
-.boot-retry { margin-top: 10px; min-height: 44px; padding: 5px 16px; border: 2px solid var(--gold); background: #18243c; color: #ffe3ac; font: 10px 'Press Start 2P',monospace; }
-.boot-retry:focus-visible { outline: 2px solid #bcefff; outline-offset: 4px; }
-
-.boot-cloud,.boot-stars,.boot-lantern,.boot-petal,.boot-water,.boot-reflection { position: absolute; pointer-events: none; }
-.boot-stars { left: 60.4%; top: 2.55%; width: 2px; height: 2px; background: #fff2cf; box-shadow: 44px 15px #bdd8f0, 75px -6px #abc7e9; animation: boot-twinkle 5s steps(3) infinite alternate; }
-.boot-cloud { left: 68%; top: 13%; width: 17%; height: 4%; background: #6c9ce727; clip-path: polygon(0 80%,20% 80%,20% 57%,40% 57%,40% 36%,64% 36%,64% 52%,84% 52%,84% 72%,100% 72%,100% 86%,0 86%); animation: boot-cloud 24s linear infinite alternate; }
-.boot-lantern { left: 13.5%; top: 22%; width: 1.3%; height: 4.1%; background: #fff0af; mix-blend-mode: soft-light; animation: boot-twinkle 2.8s steps(4) infinite alternate; }
-.boot-petal { left: 25%; top: 14%; width: 7px; height: 5px; background: #f3a492; clip-path: polygon(0 0,68% 0,68% 30%,100% 30%,100% 100%,30% 100%,30% 70%,0 70%); animation: boot-petal 11s steps(50) infinite; }
-.boot-water { left: 86%; top: 54%; width: 1.5%; height: 16%; background: repeating-linear-gradient(180deg, transparent 0 12px,#a3eafe52 12px 15px); animation: boot-water 900ms steps(5) infinite; }
-.boot-reflection { left: 57.5%; top: 86%; width: 8%; height: 10%; background: repeating-linear-gradient(180deg,transparent 0 12px,#80e9f54d 12px 14px); clip-path: polygon(38% 0,68% 0,100% 100%,0 100%); animation: boot-twinkle 2s steps(4) infinite alternate; }
-@keyframes boot-twinkle { from { opacity: .15; } to { opacity: .75; } }
-@keyframes boot-cloud { to { transform: translateX(19%); } }
-@keyframes boot-shimmer { from { background-position: -90% 0; } to { background-position: 180% 0; } }
-@keyframes boot-water { to { background-position-y: 15px; } }
-@keyframes boot-petal {
-  0%, 45% { transform: translate(0,0); opacity: 0; }
-  50% { opacity: .8; }
-  83%,100% { transform: translate(60px,115px); opacity: 0; }
+@keyframes boot-cursor { 50% { opacity: 0; } }
+.is-ready .boot-track,.is-ready .boot-percent { border-color: var(--amber); }
+.is-ready .boot-segments::before { transition: none; }
+.boot-retry {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 2px solid var(--amber);
+  background: #29231b;
+  color: #f5e3c6;
+  font-size: 10px;
 }
-
-@media (max-aspect-ratio: 4/5) {
-  .boot-brand { top: auto; bottom: calc(50% + 28.2vw + 26px); left: 50%; }
-  .boot-brand h1 { font-size: clamp(20px,6.8vw,55px); }
-  .boot-progress { bottom: auto; top: calc(50% + 28.2vw + 27px); left: 50%; }
-  .boot-crest { margin-bottom: 10px; }
-  .boot-brand p { margin-top: 12px; }
+.boot-retry:focus-visible { outline: 2px solid var(--terminal); outline-offset: 3px; }
+@media (max-aspect-ratio: 1/1) {
+  .boot-intro::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    z-index: -2;
+    border: 1px solid #50463d;
+    pointer-events: none;
+  }
+  .boot-intro::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: -1;
+    width: min(36vw, 190px);
+    height: min(24dvh, 174px);
+    background: url('../assets/boot-desk.webp') left 8% top 4% / 630px auto no-repeat;
+    mask-image: linear-gradient(0deg, transparent, #000 28%);
+    pointer-events: none;
+  }
+  .boot-scene {
+    object-position: center bottom;
+    clip-path: inset(max(0px, calc(100% - 24vw)) 0 0);
+  }
+  .boot-console { width: min(89vw, 640px); margin-top: -17dvh; }
+  .boot-brand h1 { font-size: clamp(17px, 6vw, 40px); }
+  .boot-progress { width: min(94%, 540px); margin-top: 34px; }
 }
-@media (max-height: 460px) and (min-aspect-ratio: 4/5) {
-  .boot-brand { top: 11%; }
-  .boot-crest { width: 35px; margin-bottom: 7px; }
-  .boot-brand h1 { font-size: clamp(23px,5vw,44px); }
-  .boot-brand p { margin-top: 9px; }
-  .boot-progress { bottom: 6%; }
+@media (max-height: 440px) and (min-aspect-ratio: 1/1) {
+  .boot-brand h1 { padding: 8px; }
+  .boot-crest { width: 32px; margin-bottom: 6px; }
+  .boot-brand p { margin-top: 7px; }
+  .boot-progress { margin-top: 16px; }
+  .boot-status { margin-top: 8px; }
+  .boot-track,.boot-percent { min-height: 26px; }
 }
 .boot-intro.is-still,.boot-intro.is-still *,.boot-intro.is-still *::before,.boot-intro.is-still *::after { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {

@@ -87,6 +87,6 @@ Use separately positioned crops of the approved valley for distant scenery and f
 
 ## Cinematic startup
 
-Use the supplied blossom valley at its original aspect ratio. Keep the seated protagonist, lantern, moon and river in the composition. On portrait devices, place the title above the illustration and progress below. Use warm gold for HARSIMAR and icy blue for .EXE, a geometric ridge ornament, and a brass frame around cyan crystal segments. Keep localized atmosphere subtle. Reduced motion removes the effects and crossfade.
+Frame startup as a quiet developer's desk. Use a charcoal field, warm amber props, cream and terminal green branding, and a segmented terminal meter. Use the full framed desk illustration on wide screens. On portrait screens, keep the lantern and desk at the edges and reserve the central area for the live interface. Reduced motion removes the cursor animation and crossfade.
 
-Count from 1% to 100% over eight seconds when the intro runs. The meter tracks intro time and the status text tracks asset readiness. Hold at 99% if the menu is still loading, then crossfade after 100%. A failed load pauses the count and Retry restarts it.
+Count from 1% to 100% over five seconds when the intro runs. The meter tracks intro time and the status text tracks asset readiness. Hold at 99% if the menu is still loading, then crossfade after 100%. A failed load pauses the count and Retry restarts it.

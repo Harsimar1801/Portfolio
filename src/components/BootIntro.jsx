@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import bootValley from '../assets/boot-valley.webp'
+import bootDesk from '../assets/boot-desk.webp'
 import valley from '../assets/moonlit-valley.webp'
 import adventurer from '../assets/moonlit-adventurer.webp'
 import { getGraphics } from '../game/graphicsSettings.js'
 
-const INTRO_DURATION = 8000
+const INTRO_DURATION = 5000
 const FADE_DURATION = 280
 
 function decodeImage(url) {
@@ -75,27 +75,30 @@ export default function BootIntro({ onReady, onComplete }) {
   const pending = resources.find((_, index) => !loaded.includes(index))
   return <main className={`boot-intro${complete ? ' is-ready' : ''}${fading ? ' is-fading' : ''}${reduced ? ' is-still' : ''}`}
     style={{ '--boot-fade-duration': `${FADE_DURATION}ms` }} aria-label="Harsimar.EXE opening intro">
-    <div className="boot-scene" aria-hidden="true">
-      <img className="boot-landscape" src={bootValley} fetchPriority="high" width="1670" height="941" alt=""/>
-      <div className="boot-cloud"/><div className="boot-stars"/>
-      <div className="boot-lantern"/><div className="boot-petal"/><div className="boot-water"/><div className="boot-reflection"/>
-    </div>
-    <header className="boot-brand">
-      <svg className="boot-crest" viewBox="0 0 48 16" aria-hidden="true" shapeRendering="crispEdges">
-        <path fill="currentColor" d="M0 14h8v-2h4v-3h4V6h4V3h3V0h2v3h3v3h4v3h4v3h4v2h8v2H0z"/>
-        <path fill="#2d4a66" d="M24 3v4h-3v3h-3v3h15v-2h-3V8h-3V5h-2V3z"/>
-      </svg>
-      <h1>HARSIMAR<span>.EXE</span></h1>
-      <p>THE DEVELOPER QUEST</p>
-    </header>
-    <div className="boot-progress">
-      <div className="boot-track" role="progressbar" aria-label="Opening sequence progress" aria-valuenow={progress}>
-        <div className="boot-crystals" style={{ '--progress': `${progress}%` }}/>
+    <img className="boot-scene" src={bootDesk} fetchPriority="high" width="1672" height="941" alt=""/>
+    <div className="boot-console">
+      <header className="boot-brand">
+        <svg className="boot-crest" viewBox="0 0 32 26" aria-hidden="true" shapeRendering="crispEdges">
+          <path fill="#73543c" d="M5 1h22v19h-6v2h8v2h2v2H1v-2h2v-2h8v-2H5z"/>
+          <path fill="#c8945c" d="M5 1h22v2H5zm0 2h2v15H5zm-2 21h26v2H3z"/>
+          <path fill="#131817" d="M8 4h16v13H8z"/>
+          <path fill="currentColor" d="M10 7h2v2h2v2h-2v2h-2v-2h2V9h-2zm6 5h5v2h-5z"/>
+        </svg>
+        <h1>HARSIMAR<span>.EXE</span></h1>
+        <p>THE DEVELOPER QUEST</p>
+      </header>
+      <div className="boot-progress">
+        <div className="boot-meter">
+          <div className="boot-track" role="progressbar" aria-label="Opening sequence progress" aria-valuenow={progress}>
+            <div className="boot-segments" style={{ '--progress': `${progress}%` }}/>
+          </div>
+          <span className="boot-percent" aria-hidden="true">{progress}%</span>
+        </div>
+        <p className="boot-status" role="status">
+          {failure ? `Startup failed: ${failure.toLowerCase()}.` : complete ? 'World ready.' : ready ? 'Opening the menu…' : pending.label + '…'}
+        </p>
+        {failure && <button className="boot-retry" type="button" onClick={retry}>Retry loading</button>}
       </div>
-      <div className="boot-report"><p className="boot-status" role="status">
-        {failure ? `Startup failed: ${failure.toLowerCase()}.` : complete ? 'World ready.' : ready ? 'Opening the menu…' : pending.label + '…'}
-      </p><span aria-hidden="true">{progress}%</span></div>
-      {failure && <button className="boot-retry" type="button" onClick={retry}>Retry loading</button>}
     </div>
   </main>
 }

@@ -224,3 +224,9 @@ One local Chrome production run reached the interactive title after 512 ms with 
 [Initial](screenshots/phase-11.1/initial.png) · [Partial](screenshots/phase-11.1/partial.png) · [Completed](screenshots/phase-11.1/completed.png) · [Transition](screenshots/phase-11.1/transition.png) · [Main menu](screenshots/phase-11.1/menu.png) · [Mobile](screenshots/phase-11.1/mobile.png)
 
 The timing follow-up makes the intro counter advance from 1% to 100% over eight seconds. Status text continues to report resource preparation. If resources take longer, the counter holds at 99%. A load failure pauses the counter and Retry starts a fresh count. The menu crossfade follows 100%. The production build passed and a fresh local Chrome visit reached the interactive menu.
+
+### Developer desk intro
+
+The loading screen now uses the supplied desk composition with a notebook and pencil beside the coffee. The charcoal and green terminal interface renders live over a 57 KB WebP. The counter runs for five seconds, followed by the existing crossfade. The resource gate and Retry remain available. Verified desktop and emulated portrait and landscape phone layouts in Chrome. All 43 tests, UI smoke checks and the production build passed.
+
+[Desktop](screenshots/boot-desk/desktop.png) · [Phone](screenshots/boot-desk/phone.png) · [Landscape phone](screenshots/boot-desk/landscape.png)
