@@ -89,16 +89,30 @@ try {
   const { default: BootIntro } = await vite.ssrLoadModule('/src/components/BootIntro.jsx')
   const originalImage = globalThis.Image
   const bootImages = []
-  globalThis.Image = class { constructor() { bootImages.push(this) } }
+  globalThis.Image = class {
+    decode() { return new Promise((resolve, reject) => bootImages.push({ resolve, reject })) }
+  }
   dom.window.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() {} })
   let bootExits = 0
+  const bootProgress = () => Number(document.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'))
   await React.act(async () => root.render(React.createElement(React.StrictMode, null, React.createElement(BootIntro, { onComplete: () => { bootExits++ } }))))
-  assert.match(document.querySelector('.boot-status').textContent, /PREPARING TITLE ARTWORK/)
-  assert.equal(document.querySelector('[role="progressbar"]').hasAttribute('aria-valuenow'), false, 'No invented progress percentage')
-  assert.equal(bootImages[0].onload, null, 'StrictMode cleans up the first load callback')
-  await React.act(async () => bootImages.at(-1).onerror())
-  assert.match(document.querySelector('.boot-status').textContent, /WORLD READY/, 'Optional image failure does not block startup')
-  await React.act(async () => new Promise((resolve) => setTimeout(resolve, 7200)))
+  assert.match(document.querySelector('.boot-status').textContent, /Loading the landscape/)
+  assert.equal(bootImages.length, 2, 'Strict Mode does not start duplicate decodes')
+  await React.act(async () => bootImages[0].resolve())
+  assert.ok(bootProgress() >= 1 && bootProgress() < 100)
+  await React.act(async () => bootImages[1].reject(new Error('offline')))
+  assert.match(document.querySelector('.boot-status').textContent, /Startup failed/)
+  assert.equal(bootExits, 0)
+  await React.act(async () => document.querySelector('.boot-retry').click())
+  const retryStarted = performance.now()
+  await React.act(async () => bootImages.slice(2).forEach(image => image.resolve()))
+  assert.ok(bootProgress() < 100, 'Ready assets do not complete the intro counter early')
+  await React.act(async () => new Promise((resolve) => setTimeout(resolve, 320)))
+  assert.ok(bootProgress() > 1 && bootProgress() < 100, 'The counter advances during the intro')
+  assert.equal(bootExits, 0, 'Ready resources do not skip the eight-second intro')
+  await React.act(async () => new Promise((resolve) => setTimeout(resolve, Math.max(0, 8100 - (performance.now() - retryStarted)))))
+  assert.equal(bootProgress(), 100)
+  await React.act(async () => new Promise((resolve) => setTimeout(resolve, 320)))
   assert.equal(bootExits, 1, 'StrictMode completes the intro exactly once')
   await React.act(async () => root.render(null))
   function TestGame(props) {

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+@font-face{font-family:'Press Start 2P';src:url('../assets/fonts/PressStart2P-Regular.ttf') format('truetype');font-display:swap}
 
 .title-screen{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-height:100svh;overflow-x:hidden;overflow-y:auto;background:#101923;color:#e6e9dd}
 .title-art,.title-vignette,.title-stars{position:absolute;inset:0;pointer-events:none}

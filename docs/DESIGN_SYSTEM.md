@@ -84,3 +84,9 @@ Keep navigation labels conventional and show the current chapter during manual s
 ### Landscape checkpoint
 
 Use separately positioned crops of the approved valley for distant scenery and foreground vegetation. Shade them behind body text. The cover opens into the shared landscape. Show resident encounters at whole-pixel scales with nearby room furnishings and stepped speech bubbles. Reuse the game's idle and looking poses and suppress the pose change under reduced motion. Keep About's biography and timelines open with decorative rules between them.
+
+## Cinematic startup
+
+Use the supplied blossom valley at its original aspect ratio. Keep the seated protagonist, lantern, moon and river in the composition. On portrait devices, place the title above the illustration and progress below. Use warm gold for HARSIMAR and icy blue for .EXE, a geometric ridge ornament, and a brass frame around cyan crystal segments. Keep localized atmosphere subtle. Reduced motion removes the effects and crossfade.
+
+Count from 1% to 100% over eight seconds when the intro runs. The meter tracks intro time and the status text tracks asset readiness. Hold at 99% if the menu is still loading, then crossfade after 100%. A failed load pauses the count and Retry restarts it.

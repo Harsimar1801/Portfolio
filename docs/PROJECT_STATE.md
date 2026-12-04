@@ -214,3 +214,13 @@ Chrome desktop and emulated mobile captures were inspected. Navigation, portrait
 About Me in Quick Portfolio displays the supplied portrait in stepped wood trim, with Harjit introducing it. The in-game study hangs the same PNG over the portrait shelf. Clicking the wall portrait opens the existing developer profile exhibit. Chrome verified room entry, the portrait interaction, panel and room exit, and the responsive portfolio at 1440, 390 and 320 CSS pixels. All 43 tests, UI smoke checks and the production build passed.
 
 Quick Portfolio resident portraits increased from 48 to 56 CSS pixels wide in the dialogue panels. Featured sprites in the hero and About chapter gained six pixels in width. Checked Contact and Résumé in Chrome at desktop, tablet and phone widths. Production build passed.
+
+## Phase 11.1 · Cinematic loading screen
+
+`BootIntro.jsx` and `boot-intro.css` display the supplied WebP, layered environmental effects and a crystal meter for the two menu image decodes and pixel font load. A failed resource exposes Retry. `App.jsx` reveals a single menu instance under the 280 ms crossfade, and `screens.css` serves the same approved pixel font locally. Returning visits and explicit routes still bypass the intro when their view can be restored. Interior art and the Phaser engine remain outside the readiness checks.
+
+One local Chrome production run reached the interactive title after 512 ms with the cache cleared, 378 ms with assets cached and 57 ms after refreshing a restorable title visit. The prior implementation enforced approximately seven seconds with motion enabled. These timings are local samples. Browser checks held menu image requests to inspect actual progress, injected a connection failure and retried, verified reduced motion and town entry, and confirmed direct Quick Portfolio access without requesting Phaser or the startup image. UI smoke checks, 43 unit tests and the production build passed. Physical mobile devices and production hosting timings were outside this verification. Phase 11.1 awaits approval.
+
+[Initial](screenshots/phase-11.1/initial.png) · [Partial](screenshots/phase-11.1/partial.png) · [Completed](screenshots/phase-11.1/completed.png) · [Transition](screenshots/phase-11.1/transition.png) · [Main menu](screenshots/phase-11.1/menu.png) · [Mobile](screenshots/phase-11.1/mobile.png)
+
+The timing follow-up makes the intro counter advance from 1% to 100% over eight seconds. Status text continues to report resource preparation. If resources take longer, the counter holds at 99%. A load failure pauses the counter and Retry starts a fresh count. The menu crossfade follows 100%. The production build passed and a fresh local Chrome visit reached the interactive menu.

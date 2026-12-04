@@ -11,6 +11,8 @@ import { playUiTone } from '../game/sound.js'
 export default function App({ GameComponent = GamePage }) {
   const [initial] = useState(() => restoreVisit(typeof window === 'undefined' ? '' : window.location.hash))
   const [bootComplete, setBootComplete] = useState(Boolean(initial))
+  const [bootReady, setBootReady] = useState(false)
+  const revealTitle = useCallback(() => setBootReady(true), [])
   const finishBoot = useCallback(() => setBootComplete(true), [])
   const [chatOpen, setChatOpen] = useState(false)
   const [arrival, setArrival] = useState(false)
@@ -102,9 +104,14 @@ export default function App({ GameComponent = GamePage }) {
     playUiTone(next, 'select')
   }
 
-  if (!bootComplete) return <BootIntro onComplete={finishBoot} backdrop={<TitleScreen disabled soundEnabled={soundEnabled} />} />
-
   if (screen === 'professional') return <QuickPortfolio section={selectedSection} />
 
-  return <>{screen === 'title' ? <TitleScreen onNewGame={openGame} onPortfolio={() => { updateHash('portfolio'); setSelectedSection(null); setScreen('professional') }} soundEnabled={soundEnabled} onToggleSound={toggleSound} /> : <GameComponent arrival={arrival} selectedProject={selectedProject} onSelectProject={selectProject} assistantOpen={chatOpen} onTitle={openTitle} onPortfolio={() => openPortfolio()} onSection={openPortfolio} portfolioOpen={portfolioOpen} selectedSection={selectedSection} onSelectSection={selectSection} onClosePortfolio={closePortfolio} soundEnabled={soundEnabled} onToggleSound={toggleSound} />}<PortfolioCat open={chatOpen} onOpenChange={setChatOpen} onNavigate={openPortfolio} /></>
+  return <>
+    {screen === 'title' && (bootReady || bootComplete) && <div inert={!bootComplete} aria-hidden={!bootComplete || undefined}>
+      <TitleScreen disabled={!bootComplete} onNewGame={openGame} onPortfolio={() => { updateHash('portfolio'); setSelectedSection(null); setScreen('professional') }} soundEnabled={soundEnabled} onToggleSound={toggleSound} />
+    </div>}
+    {screen === 'game' && <GameComponent arrival={arrival} selectedProject={selectedProject} onSelectProject={selectProject} assistantOpen={chatOpen} onTitle={openTitle} onPortfolio={() => openPortfolio()} onSection={openPortfolio} portfolioOpen={portfolioOpen} selectedSection={selectedSection} onSelectSection={selectSection} onClosePortfolio={closePortfolio} soundEnabled={soundEnabled} onToggleSound={toggleSound} />}
+    {!bootComplete && <BootIntro onReady={revealTitle} onComplete={finishBoot} />}
+    {bootComplete && <PortfolioCat open={chatOpen} onOpenChange={setChatOpen} onNavigate={openPortfolio} />}
+  </>
 }

@@ -4,7 +4,8 @@ This inventory distinguishes documented provenance from unresolved rights. Paths
 
 | Asset | Source and use | Provenance and license |
 | --- | --- | --- |
-| Title landscape and boot canvas | `src/assets/title-landscape.svg`, `src/components/BootIntro.jsx` | Original project artwork. See `src/assets/README.md`. No separate public asset license recorded. |
+| Original title landscape | `src/assets/title-landscape.svg` | Original project artwork. See `src/assets/README.md`. No separate public asset license recorded. |
+| Cinematic loading valley | `src/assets/boot-valley.webp` | Owner-supplied Phase 11.1 reference, encoded as a 1670 × 941 WebP (380 KB). The supplied scene contains clean artwork. Typography, progress, and environmental effects are rendered separately. |
 | Town sprites, tiles, water, clock and signs | `src/game/townArt.js`, `src/game/townSigns.js` | Original runtime atlas and local bitmap lettering. See `src/assets/README.md`. No separate public asset license recorded. |
 | Phase 1 landscape and architecture | `src/game/townLandscape.js`, `src/game/townArchitecture.js`, and additions to `townArt.js` | Original code-drawn terrain, architectural profiles, astronomical clock, river, dock, pines, benches and stones. No external art inputs or separate license recorded. |
 | Phase 2 atmosphere | `src/game/townLighting.js`, `townAtmosphere.js`, and new atlas frames in `townArt.js` | Original runtime-generated light stamps, atmospheric effects, grass blades, and clock crystal. No external art inputs or separate license recorded. |
