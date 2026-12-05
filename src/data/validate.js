@@ -43,9 +43,13 @@ function validateEntries(type, entries, required, optional, extra) {
 export function defineProjects(entries) {
   return validateEntries('projects', entries,
     ['id', 'title', 'status'],
-    ['description', 'shortDescription', 'detailedDescription', 'category', 'image', 'github', 'liveDemo', 'githubUrl', 'demoUrl'],
+    ['description', 'shortDescription', 'detailedDescription', 'category', 'subtitle', 'artwork', 'inventorIntro', 'image', 'github', 'liveDemo', 'githubUrl', 'demoUrl'],
     (project, index) => {
       textList(project.technologies, 'projects', index, 'technologies')
+      for (const field of ['implementedFeatures', 'plannedFeatures']) {
+        if (project[field] !== undefined) textList(project[field], 'projects', index, field)
+      }
+      optionalUrl(project.architectureDiagram, 'projects', index, 'architectureDiagram', true)
       requiredText(project.description ?? project.detailedDescription ?? project.shortDescription, 'projects', index, 'description')
       if (typeof project.featured !== 'boolean') fail('projects', index, '"featured" must be a boolean')
       optionalUrl(project.image, 'projects', index, 'image', true)

@@ -22,6 +22,10 @@
 .archive-details { overflow-y: auto; min-width: 0; padding: 8px 10px 12px 0; scrollbar-width: thin; }
 .archive-details h2 { font-family: var(--font-pixel, monospace); font-size: clamp(25px, 2.6vw, 42px); line-height: 1.25; color: #f0dfbc; margin: 20px 0 14px; overflow-wrap: anywhere; }
 .archive-description { font-size: clamp(15px, 1.15vw, 18px); line-height: 1.8; color: #c2ced8; white-space: pre-line; }
+.archive-preview .project-monitor-art { width: min(94%, 380px); }
+.project-features img { max-width: 100%; height: auto; }
+.archive-details .project-features h3 { font-size: 1rem; color: #f0dfbc; }
+.archive-details .project-features ul { padding-inline-start: 1.3em; line-height: 1.6; }
 .archive-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .archive-links a, .archive-navigation button { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 46px; padding: 10px 20px; border: 2px solid #668d92; background: #19323f; color: #c5e4df; text-decoration: none; font: bold 14px monospace; cursor: pointer; }
 .archive-links a:last-child { border-color: #b59a6d; background: #3a332a; color: #f2d69d; }

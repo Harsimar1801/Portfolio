@@ -29,7 +29,8 @@ export const roomLayouts = {
     ['booth','Recording booth',projectIds(featuredMachines[1])],
     ['scanner','Prescription scanner',projectIds(featuredMachines[2])],
     ['camera','Optics bench',projectIds(...optics)],
-    ['drafts','Prototype folios',e=>![...featuredMachines,...optics].includes(e.project?.id)],
+    ['cart','AEGIS monitoring terminal',projectIds('aegis')],
+    ['drafts','Prototype folios',e=>!['aegis',...featuredMachines,...optics].includes(e.project?.id)],
   ]),
   about: furnishedRoom('about', 0xf6c584, [
     ['shelf','Education bookshelf',e=>e.id.startsWith('education:')],

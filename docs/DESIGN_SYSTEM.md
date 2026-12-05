@@ -90,3 +90,7 @@ Use separately positioned crops of the approved valley for distant scenery and f
 Frame startup as a quiet developer's desk. Use a charcoal field, warm amber props, cream and terminal green branding, and a segmented terminal meter. Use the full framed desk illustration on wide screens. On portrait screens, keep the lantern and desk at the edges and reserve the central area for the live interface. Reduced motion removes the cursor animation and crossfade.
 
 Count from 1% to 100% over five seconds when the intro runs. The meter tracks intro time and the status text tracks asset readiness. Hold at 99% if the menu is still loading, then crossfade after 100%. A failed load pauses the count and Retry restarts it.
+
+## AEGIS exhibit
+
+Use a midnight-blue field, cyan waveform and muted-gold shield. Keep the shield illustration separate from the optional product screenshot. Use separate headings for confirmed and planned capabilities in both views.

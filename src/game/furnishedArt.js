@@ -17,6 +17,22 @@ export function drawFurnishings(scene,key,add,floor,props,columns) {
   }
 }
 
+function drawMonitoringTerminal(scene,add,cart) {
+  const monitor = add(scene.add.graphics().setDepth(cart.base + 6))
+  const x = cart.x + 4
+  const y = cart.y + 1
+  const rect = (dx,dy,w,h,color) => monitor.fillStyle(color).fillRect(x + dx,y + dy,w,h)
+  rect(7,12,6,5,0x362e34)
+  rect(1,0,18,13,0x172335)
+  rect(0,2,20,9,0x172335)
+  rect(2,1,16,11,0x8d7250)
+  rect(3,2,14,8,0x183746)
+  rect(16,11,1,1,0x90e0e0)
+  for (const [dx,dy,w,h] of [[5,7,4,1],[8,5,1,2],[9,4,1,1],[10,5,1,4],[11,7,4,1]]) {
+    rect(dx,dy,w,h,0x90e0e0)
+  }
+}
+
 export function drawFurnishedRoom(scene,room,key,add) {
   const g=add(scene.add.graphics().setDepth(-5))
   const t=themes[room.section]
@@ -45,4 +61,8 @@ export function drawFurnishedRoom(scene,room,key,add) {
     for(const r of [21,27])g.lineStyle(1,t.trim,.6).strokeCircle(159,153,r)
   }
   drawFurnishings(scene,key,add,g,room.layout.props,3)
+  if (room.exhibits.some(exhibit => exhibit.project?.artwork === 'monitor')) {
+    const cart = room.layout.props.find(prop => prop.kind === 'cart')
+    if (cart) drawMonitoringTerminal(scene,add,cart)
+  }
 }

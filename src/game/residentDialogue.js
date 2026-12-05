@@ -28,7 +28,7 @@ export function conversation(person) {
     const picks=exhibits.filter(e=>e.project.featured || /vaani/i.test(e.project.title))
     page('start','Welcome to the workshop. Each bench holds a project record. Pick a build and we’ll look under the cover.',[
       ...picks.map(e=>go(e.project.title.split(' — ')[0],e.id)),section('Browse the project archive','projects')])
-    for(const e of picks)page(e.id,[/vaani/i.test(e.project.title)?e.project.description:e.project.shortDescription,
+    for(const e of picks)page(e.id,[e.project.inventorIntro ?? (/vaani/i.test(e.project.title)?e.project.description:e.project.shortDescription),
       e.project.status,e.project.technologies.join(' · ')].filter(Boolean).join('\n'),[inspect('Open project notes',e)])
   }
   if(person.dialogue==='about') {

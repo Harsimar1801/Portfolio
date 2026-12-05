@@ -11,6 +11,7 @@ import adventurer from '../assets/moonlit-adventurer.webp'
 import developerPortrait from '../assets/harsimar-portrait.png'
 import { chapters, Chapter, ChapterHeading, PixelButton, PixelCard, PixelNavigation, PixelPanel, Portrait, ResidentEncounter, RoomItem } from '../components/JournalUI.jsx'
 import TechnologyIcon from '../components/TechnologyIcon.jsx'
+import ProjectFeatures, { MonitoringArtwork } from '../components/ProjectFeatures.jsx'
 import '../styles/professional.css'
 import '../styles/journal-landscape.css'
 
@@ -30,13 +31,16 @@ function ProfileLinks() {
 function ProjectExhibitionCard({project}) {
   const [failedImage,setFailedImage]=useState(null)
   const frame=projectArt.get(project.id)
-  return <PixelCard className="qp-project">
+  const monitor = project.artwork === 'monitor'
+  return <PixelCard className={monitor ? 'qp-project qp-project-monitor' : 'qp-project'}>
     {project.image && project.image!==failedImage ? <img onError={()=>setFailedImage(project.image)} className="qp-project-img" loading="lazy" src={project.image} alt={project.title+' project preview'}/> :
-      <div className="qp-blueprint" aria-hidden="true"><RoomItem room="projects" kind="drafts" frame={frame}/></div>}
+      monitor ? <div className="qp-monitor-preview"><MonitoringArtwork/></div> :
+        <div className="qp-blueprint" aria-hidden="true"><RoomItem room="projects" kind="drafts" frame={frame}/></div>}
     <div className="qp-card-body"><div className="qp-project-meta"><span>{project.category}</span><small>{project.status}</small></div>
-    <h3>{project.title}</h3><p>{project.shortDescription}</p>
-    <ul className="qp-tags">{project.technologies.map(t=><li key={t}>{t}</li>)}</ul>
+    <h3>{project.title}</h3>{project.subtitle && <p className="qp-project-subtitle">{project.subtitle}</p>}<p>{project.shortDescription}</p>
+    {!!project.technologies.length && <ul className="qp-tags">{project.technologies.map(t=><li key={t}>{t}</li>)}</ul>}
     <details><summary>Case study</summary><p>{project.detailedDescription || project.description}</p>
+    <ProjectFeatures project={project} heading="h4"/>
     <div className="qp-links">{project.github && <a href={project.github}>GitHub ↗</a>}{project.liveDemo && <a href={project.liveDemo}>Live demo ↗</a>}</div></details></div>
   </PixelCard>
 }

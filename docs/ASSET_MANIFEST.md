@@ -54,3 +54,5 @@ The illustrations are the approved WebPs in `src/assets/interiors`. Furniture co
 Quick Portfolio bundles the unmodified Press Start 2P font from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/pressstart2p). Copyright 2012 The Press Start 2P Project Authors. The SIL Open Font License 1.1 ships in `public/assets/fonts/PressStart2P-OFL.txt`. Other game and website asset credits remain as listed above.
 
 `src/assets/harsimar-portrait.png` is the owner-supplied personal portrait, copied byte for byte from the supplied PNG. Quick Portfolio and the About Me room share this source. Each surface adds its own frame outside the artwork.
+
+The AEGIS shield and waveform in `src/components/ProjectFeatures.jsx` and the cart monitor in `src/game/furnishedArt.js` are original pixel-art exhibit graphics. The terminal reuses the existing workshop cart sprite.

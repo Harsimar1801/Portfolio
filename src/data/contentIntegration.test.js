@@ -7,8 +7,8 @@ import { profile } from './profile.js'
 import { roomExhibits } from '../game/interiors.js'
 
 test('supplied professional inventory reaches all five rooms without demo content', () => {
-  assert.equal(projects.length, 9)
-  assert.equal(roomExhibits('projects').length, 9)
+  assert.equal(projects.length, 10)
+  assert.equal(roomExhibits('projects').length, projects.length)
   assert.deepEqual(projects.find((p) => p.id === 'squat-pose-analyser').technologies, ['OpenCV', 'MediaPipe', 'Machine Learning'])
   assert.equal(roomExhibits('skills').flatMap((e) => e.skills).length, skills.length)
   assert.equal(skills.length, 51)

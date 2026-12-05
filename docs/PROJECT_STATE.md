@@ -230,3 +230,9 @@ The timing follow-up makes the intro counter advance from 1% to 100% over eight 
 The loading screen now uses the supplied desk composition with a notebook and pencil beside the coffee. The charcoal and green terminal interface renders live over a 57 KB WebP. The counter runs for five seconds, followed by the existing crossfade. The resource gate and Retry remain available. Verified desktop and emulated portrait and landscape phone layouts in Chrome. All 43 tests, UI smoke checks and the production build passed.
 
 [Desktop](screenshots/boot-desk/desktop.png) · [Phone](screenshots/boot-desk/phone.png) · [Landscape phone](screenshots/boot-desk/landscape.png)
+
+## AEGIS flagship project
+
+`src/data/projects.js` supplies AEGIS to both portfolio views, with a flagship card, shared capability details, and Aman’s introduction. The workshop cart now carries the interactive AEGIS terminal. All ten capabilities are listed as planned. Implementation details, stack, architecture, screenshots and links await confirmed information. The live-gallery transition remains deferred.
+
+Verified the featured card, Aman’s dialogue, terminal and project panel in Chrome at 1366 × 900 and an emulated 390 × 844 viewport. All 43 unit tests, UI smoke checks and the production build passed. [Desktop card](screenshots/aegis/card-1366.png) · [Mobile card](screenshots/aegis/card-390.png) · [Project panel](screenshots/aegis/panel-1366.png)
