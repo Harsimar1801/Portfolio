@@ -16,7 +16,7 @@ function CatSprite() {
 }
 
 export default function PortfolioCat({ open, onOpenChange, onNavigate }) {
-  const [messages, setMessages] = useState([{ role: 'guide', text: 'Hello, I’m Milo! Ask me about this portfolio. I use local matching and published portfolio data, not an AI model.' }])
+  const [messages, setMessages] = useState([{ role: 'guide', text: 'Hi, I’m Milo! Ask me about Harsimar’s portfolio.' }])
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
   const input = useRef(null), launcher = useRef(null), log = useRef(null), timer = useRef(null)
@@ -50,7 +50,7 @@ export default function PortfolioCat({ open, onOpenChange, onNavigate }) {
       <section className="milo-panel" role="dialog" aria-modal="true" aria-labelledby="milo-title" onKeyDown={handleKey} onKeyUp={(event) => event.stopPropagation()}>
         <header><CatSprite /><div><h2 id="milo-title">Milo, your portfolio guide</h2><small>LOCAL GUIDE · NO MESSAGES LEAVE THIS PAGE</small></div><button onClick={close} aria-label="Close Milo chat">×</button></header>
         <div className="milo-log" role="log" aria-live="polite" aria-label="Conversation with Milo" ref={log}>
-          {messages.map((message, index) => <div key={index} className={`milo-message ${message.role}`}><strong>{message.role === 'visitor' ? 'You' : 'Milo'}</strong><p>{message.text}</p>
+          {messages.map((message, index) => <div key={index} className={`milo-message ${message.role}`}><strong>{message.role === 'visitor' ? 'You' : 'Milo'}</strong>{message.text && <p>{message.text}</p>}
             {message.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
             {message.section && <button onClick={() => { onOpenChange(false); onNavigate(message.section) }}>Open {navigation.find((entry) => entry.id === message.section)?.label} →</button>}
           </div>)}

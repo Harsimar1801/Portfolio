@@ -53,7 +53,7 @@ export const profile = defineProfile({
     "email": "harsimar.singh1081@gmail.com",
     "phone": "+91-8090013900",
     "github": "",
-    "linkedin": "https://www.linkedin.com/in/harsimar-singh-413058271",
+    "linkedin": "https://www.linkedin.com/in/harsimar-singh-413058271/",
     "resume": ""
   }
 })
