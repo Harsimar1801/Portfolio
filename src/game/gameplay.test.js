@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { movementVector, canStandAt, isTextEntry, nearResume } from './movement.js'
 import { PLAYER_START, MOVEMENT_SPEED, BUILDINGS, isRoadAt } from './townMap.js'
-import { resumeExhibit } from '../data/resume.js'
+import { resumeExhibit, resumeUrl } from '../data/resume.js'
 
 test('all eight directions use the shared normalized walking speed', () => {
   for (const x of [-1,0,1]) for (const y of [-1,0,1]) {
@@ -28,6 +28,6 @@ test('road-only walkable routes connect spawn to all doors and the aligned About
   for(let y=148;y<224;y+=2)assert.ok(canStandAt(112,y)&&isRoadAt(112,y),`gate ${y}`)
   assert.ok(nearResume(PLAYER_START))
   assert.match(resumeExhibit().text,/8\.05\/10/)
-  assert.match(resumeExhibit().text,/IN DEVELOPMENT/)
-  assert.ok(!resumeExhibit().links.some((l)=>l.label.includes('PDF')))
+  assert.match(resumeExhibit().text,/Vaani AI[\s\S]*130\+ automated/)
+  assert.match(resumeUrl,/\/assets\/resume\/Harsimar-Singh-Resume\.pdf$/)
 })

@@ -56,3 +56,5 @@ Quick Portfolio bundles the unmodified Press Start 2P font from [Google Fonts](h
 `src/assets/harsimar-portrait.png` is the owner-supplied personal portrait, copied byte for byte from the supplied PNG. Quick Portfolio and the About Me room share this source. Each surface adds its own frame outside the artwork.
 
 The AEGIS shield and waveform in `src/components/ProjectFeatures.jsx` and the cart monitor in `src/game/furnishedArt.js` are original pixel-art exhibit graphics. The terminal reuses the existing workshop cart sprite.
+
+`public/assets/resume/Harsimar-Singh-Resume.pdf` is the owner-supplied résumé, copied byte for byte. The generated portfolio snapshot is retained separately.

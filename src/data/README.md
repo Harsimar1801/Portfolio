@@ -4,7 +4,9 @@ All visitor-facing facts live in this directory. The town only opens section IDs
 
 ## Profile
 
-Edit `profile.js` for name, role, education, introduction, about text, and `interests` (an array of strings). Fill `contact.email`, `contact.github`, `contact.linkedin`, and `contact.resume` when ready. Empty contact values show “Coming soon.” Put a PDF in `public/` and use `resume: '/resume.pdf'`, or use a public `https://` URL.
+Edit `profile.js` for name, role, education, introduction, about text, and `interests` (an array of strings). Fill `contact.email`, `contact.github`, and `contact.linkedin` when ready. Empty contact values show “Coming soon.”
+
+For résumé updates, replace `public/assets/resume/Harsimar-Singh-Resume.pdf` and update the World Clock transcript in `resume.js`. Every download uses the same PDF.
 
 ## Add a project
 

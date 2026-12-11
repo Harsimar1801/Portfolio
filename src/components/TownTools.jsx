@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getGraphics } from '../game/graphicsSettings.js'
-import { profile } from '../data/profile.js'
+import { resumeFilename, resumeUrl } from '../data/resume.js'
 import './journey.css'
 import { BUILDINGS, CRYSTALS, WORLD } from '../game/townMap.js'
 
@@ -65,7 +65,7 @@ export function Finale({journey,onClose,onResume,onContact}){
     <Badges items={journey.badges}/>
     <div className="journey-actions">
       <button onClick={onResume}>View résumé</button>
-      <a download="Harsimar-Singh-Resume.pdf" href={profile.contact.resume || import.meta.env.BASE_URL+'assets/resume/portfolio-resume.pdf'}>Download résumé ↓</a>
+      <a download={resumeFilename} href={resumeUrl}>Download résumé ↓</a>
       <a href="#portfolio">Open Quick Portfolio</a><a href="#portfolio/projects">View featured projects</a>
       <button onClick={onContact}>Contact developer</button><button onClick={onClose}>Continue exploring</button>
     </div>

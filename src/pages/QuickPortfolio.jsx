@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../data/profile.js'
+import { resumeFilename, resumeUrl } from '../data/resume.js'
 import { projects } from '../data/projects.js'
 import { skills } from '../data/skills.js'
 import { achievements } from '../data/achievements.js'
@@ -15,7 +16,6 @@ import ProjectFeatures, { MonitoringArtwork } from '../components/ProjectFeature
 import '../styles/professional.css'
 import '../styles/journal-landscape.css'
 
-const resume = profile.contact.resume || import.meta.env.BASE_URL + 'assets/resume/portfolio-resume.pdf'
 const groups = [...new Set(skills.map(skill => skill.category))]
 const exhibits = roomExhibits('projects')
 const projectArt = new Map(exhibits.map(exhibit => [
@@ -23,7 +23,7 @@ const projectArt = new Map(exhibits.map(exhibit => [
 ]))
 
 function ResumeLink({short=false}) {
-  return <PixelButton href={resume} download="Harsimar-Singh-Resume.pdf">{short ? 'Résumé' : 'Download résumé'} ↓</PixelButton>
+  return <PixelButton href={resumeUrl} download={resumeFilename}>{short ? 'Résumé' : 'Download résumé'} ↓</PixelButton>
 }
 function ProfileLinks() {
   return <>{['linkedin','github'].filter(key=>profile.contact[key]).map(key=><a key={key} href={profile.contact[key]} target="_blank" rel="noreferrer">{key==='linkedin'?'LinkedIn':'GitHub'} ↗</a>)}</>
@@ -115,7 +115,7 @@ function AchievementFrame({record}) {
 function ResumeChapter() {
   return <Chapter room="resume"><PixelPanel className="qp-dispatch qp-clockwork"><RoomItem room="resume" kind="crystal"/><div>
     <h3>{profile.name} · Résumé</h3><p>{profile.role}<br/>{profile.education}</p>
-    <div className="qp-actions"><PixelButton className="qp-primary" href={resume} target="_blank" rel="noreferrer">View résumé ↗</PixelButton><ResumeLink/></div>
+    <div className="qp-actions"><PixelButton className="qp-primary" href={resumeUrl} target="_blank" rel="noreferrer">View résumé ↗</PixelButton><ResumeLink/></div>
   </div></PixelPanel></Chapter>
 }
 function ClosingChapter() {

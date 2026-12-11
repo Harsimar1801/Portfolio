@@ -1,6 +1,7 @@
 import Section from './Section.jsx'
 import { EmptyState, ProjectGallery, SkillGroups, AchievementList } from './PortfolioCards.jsx'
 import { profile } from '../data/profile.js'
+import { resumeFilename, resumeUrl } from '../data/resume.js'
 import { skills } from '../data/skills.js'
 import { projects } from '../data/projects.js'
 import { achievements } from '../data/achievements.js'
@@ -38,7 +39,10 @@ export default function PortfolioSection({ section }) {
           <ContactLink label={`Phone ${profile.contact.phone || ''}`} value={profile.contact.phone} phone />
           <ContactLink label="GitHub" value={profile.contact.github} />
           <ContactLink label="LinkedIn" value={profile.contact.linkedin} />
-          <ContactLink label="Résumé" value={profile.contact.resume} />
+          <div className="contact-item">
+            <span>Résumé</span>
+            <a className="contact-link" href={resumeUrl} download={resumeFilename}>Download résumé PDF ↓</a>
+          </div>
         </div>
       </Section>
     default:

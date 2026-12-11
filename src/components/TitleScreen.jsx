@@ -1,10 +1,9 @@
 import TitleBackdrop from './TitleBackdrop.jsx'
 import MusicControls from './MusicControls.jsx'
-import { resumeExhibit } from '../data/resume.js'
+import { resumeFilename, resumeUrl } from '../data/resume.js'
 import { getGraphics, subscribeGraphics } from '../game/graphicsSettings.js'
 import GraphicsControls from './GraphicsControls.jsx'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { profile } from '../data/profile.js'
 import { playUiTone } from '../game/sound.js'
 
 const menu = [
@@ -61,15 +60,10 @@ export default function TitleScreen({ onNewGame, onPortfolio, soundEnabled, onTo
     }
     if (action === 'resume') {
       playUiTone(soundEnabled,'select')
-      const {text,links}=resumeExhibit()
-      const pdf=profile.contact.resume
-      const url=pdf || URL.createObjectURL(new Blob([text+'\n\n'+links.map(link=>link.url).join('\n')],{type:'text/plain;charset=utf-8'}))
       const link=document.createElement('a')
-      link.href=url
-      link.download=pdf ? 'Harsimar-Singh-Resume.pdf' : 'Harsimar-Singh-Resume.txt'
-      if(pdf){link.target='_blank';link.rel='noopener'}
+      link.href=resumeUrl
+      link.download=resumeFilename
       link.click()
-      if(!pdf)setTimeout(()=>URL.revokeObjectURL(url),1000)
     }
     if (action === 'portfolio') onPortfolio()
     if (action === 'settings') { playUiTone(soundEnabled, 'select'); setSettingsVisited(true); setSettingsOpen(true) }

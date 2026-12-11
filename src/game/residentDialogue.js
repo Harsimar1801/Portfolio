@@ -1,5 +1,5 @@
 import { roomExhibits } from './interiors.js'
-import { resumeExhibit } from '../data/resume.js'
+import { resumeExhibit, resumeUrl } from '../data/resume.js'
 import { profile } from '../data/profile.js'
 
 const go=(label,node)=>({label,node})
@@ -52,7 +52,7 @@ export function conversation(person) {
     page('resume','The clock in the central plaza holds the résumé. I can bring up a copy here, too.',[inspect('Read or download résumé',resumeExhibit())])
   }
   if(person.dialogue==='resume')page('start','I tend the gears of the World Clock. Its dial marks the town’s passing hours. The scroll here holds the current résumé.',[
-    inspect('Read the résumé',resumeExhibit()),{label:'Download résumé PDF',href:profile.contact.resume || (import.meta.env?.BASE_URL ?? '/')+'assets/resume/portfolio-resume.pdf',download:true}])
+    inspect('Read the résumé',resumeExhibit()),{label:'Download résumé PDF',href:resumeUrl,download:true}])
   if(person.dialogue==='garden')page('start','See the flowers by the bend? I leave the middle of the path clear so people can stop and look.')
   if(person.dialogue==='river')page('start','I take the long way past the river. From the bridge you can see the glow of the workshop windows.')
   if(person.dialogue==='cat')page('start','Chutki gives a slow blink. Her ears turn toward the path, then back to you.',[go('Blink back','blink')])

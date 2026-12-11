@@ -4,7 +4,7 @@ import { skills } from '../data/skills.js'
 import { achievements } from '../data/achievements.js'
 import { profile } from '../data/profile.js'
 import { navigation } from '../data/navigation.js'
-import { resumeExhibit } from '../data/resume.js'
+import { resumeExhibit, resumeFilename, resumeUrl } from '../data/resume.js'
 import { roomLayouts } from './roomLayouts.js'
 
 const portfolio = { projects, skills, achievements, profile }
@@ -37,11 +37,12 @@ export function roomExhibits(section, data = portfolio) {
     ].filter(e => e.text)
   }
   if (section === 'contact') {
-    const links = Object.entries(data.profile.contact).filter(([,v]) => v).map(([key,value]) => ({
+    const links = Object.entries(data.profile.contact).filter(([key,value]) => key !== 'resume' && value).map(([key,value]) => ({
       key, label: contactNames[key] ?? key,
       url: key === 'email' ? 'mailto:' + value : key === 'phone' ? 'tel:' + value : value, value,
     }))
-    entries = [{id:'profile:contact', title:'Dispatch directory', text: navigation.find(n=>n.id === section).dialogue, links},
+    const resumeLink = {key:'resume', label:'Download résumé PDF', url:resumeUrl, download:resumeFilename}
+    entries = [{id:'profile:contact', title:'Dispatch directory', text: navigation.find(n=>n.id === section).dialogue, links:[...links,resumeLink]},
       ...links.map(link => ({id:'contact:' + link.key,title:link.label,text:link.value,links:[link]}))]
   }
   if (section === 'resume') entries = [resumeExhibit()]

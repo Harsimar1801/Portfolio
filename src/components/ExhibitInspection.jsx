@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import ProjectArchive from './ProjectArchive.jsx'
+import { resumeFilename, resumeUrl } from '../data/resume.js'
 import { AchievementList } from './PortfolioCards.jsx'
 
 import TechnologyIcon from './TechnologyIcon.jsx'
@@ -32,10 +33,14 @@ export default function ExhibitInspection({ exhibit, onClose, onChamber, onRead 
     <header className="portfolio-overlay-header"><div><span className="portfolio-overline">EXHIBITION VIEW / {exhibit.section.toUpperCase()}</span><h1 id="exhibit-title">{exhibit.title}</h1></div><button ref={button} onClick={onClose} aria-label="Close exhibit">×</button></header>
     {records.length>1 && <nav className="exhibit-index" aria-label="Station records">{records.map((item,i)=><button key={item.id} onClick={()=>{setChoice(i);onRead?.(item)}} aria-pressed={choice===i}>{item.title}</button>)}</nav>}
     {record.type==='project' ? <ProjectArchive key={record.id} projects={[record.project]} stationRect={exhibit.preview}/> : <div className="portfolio-scroll">
+      {record.id==='world-clock:resume' && <div className="archive-links resume-actions">
+        <a href={resumeUrl} download={resumeFilename}>Download résumé PDF ↓</a>
+        <a href={resumeUrl} target="_blank" rel="noopener noreferrer">Open résumé PDF ↗</a>
+        {onChamber && <button onClick={onChamber}>Enter clock chamber →</button>}
+      </div>}
       {record.type==='skills' ? <SkillBranch key={record.id} record={record}/> : record.type==='achievement' ? <AchievementList achievements={[record.achievement]}/> :
         record.type==='timeline' ? <ol className="journey-line">{record.milestones.map(m=><li key={m.id}><h2>{m.title}</h2><p>{m.description}</p></li>)}</ol> :
-        <><p className="exhibit-copy">{record.text}</p><div className="archive-links">{record.links?.map(link=><a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}</div></>}
-      {record.id==='world-clock:resume' && <div className="archive-links resume-actions"><a href={record.links.find(link=>link.label==='Open résumé PDF')?.url ?? import.meta.env.BASE_URL+'assets/resume/portfolio-resume.pdf'} download="Harsimar-Singh-Resume.pdf">Download résumé PDF ↓</a>{onChamber && <button onClick={onChamber}>Enter clock chamber →</button>}</div>}
+        <><p className="exhibit-copy">{record.text}</p><div className="archive-links">{record.links?.map(link=><a key={link.label} href={link.url} download={link.download} target={link.download?undefined:'_blank'} rel="noopener noreferrer">{link.label} {link.download?'↓':'↗'}</a>)}</div></>}
     </div>}
     <footer className="exhibit-footer">ESC / CLOSE · RETURN TO YOUR PLACE</footer>
   </section></div>

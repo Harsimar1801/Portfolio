@@ -236,3 +236,12 @@ The loading screen now uses the supplied desk composition with a notebook and pe
 `src/data/projects.js` supplies AEGIS to both portfolio views, with a flagship card, shared capability details, and Aman’s introduction. The workshop cart now carries the interactive AEGIS terminal. All ten capabilities are listed as planned. Implementation details, stack, architecture, screenshots and links await confirmed information. The live-gallery transition remains deferred.
 
 Verified the featured card, Aman’s dialogue, terminal and project panel in Chrome at 1366 × 900 and an emulated 390 × 844 viewport. All 43 unit tests, UI smoke checks and the production build passed. [Desktop card](screenshots/aegis/card-1366.png) · [Mobile card](screenshots/aegis/card-390.png) · [Project panel](screenshots/aegis/panel-1366.png)
+
+## Résumé and World Clock update
+
+The title, Quick Portfolio, contact views, quest summary, World Clock, chamber and Clockkeeper use one URL for the supplied PDF. Both clock exhibits display the supplied résumé’s education, skills, projects, experience and achievements, with PDF actions above the text. Chrome downloaded byte-identical copies through the title, Quick Portfolio, outdoor clock and chamber. Inspected the chamber in an emulated 390 × 844 viewport. All 43 unit tests, UI smoke checks and the production build passed.
+
+
+## Milo reply length
+
+Milo gives short, question-specific answers, previews long lists, and shows requested links directly. All 44 unit tests, UI smoke checks and production build passed. Browser visual review was not performed.
