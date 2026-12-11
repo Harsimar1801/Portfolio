@@ -48,9 +48,9 @@ function bareHead(p,art,direction) {
   if(art.hair==='bun'&&!rear)r(direction==='right'?8:16,14,1,2,'#d2a763')
 }
 
-function drawCat({rect:r,oval},direction,pose) {
+function drawCat({rect:r,oval},direction,pose,fur) {
   const left=direction==='left',rear=direction==='up'
-  const inks={o:'#303141',s:'#986044',m:'#c78755',h:'#e4aa71',c:'#f0cf9f',e:'#26323b'}
+  const inks={o:'#303141',s:'#986044',m:'#c78755',h:'#e4aa71',c:'#f0cf9f',e:'#26323b',...fur}
   const rows=['.oo...oo.','.omo.ommo','.omhmhmmo','ommhhhmmo','omhmmmmso','omemcmemo','.omcccco.','..ossso..']
   const sleep=pose==='sleep',stretch=pose==='stretch',sitting=pose==='sit'||pose==='work'
   const x=left?2:direction==='right'?13:7,y=sleep?23:stretch?21:sitting?16:18
@@ -65,7 +65,7 @@ function drawCat({rect:r,oval},direction,pose) {
 
 export function drawResident(p, person, direction='down', pose=0) {
   const {rect:r,oval} = p, art=person.art
-  if(art.cat){drawCat(p,direction,pose);return}
+  if(art.cat){drawCat(p,direction,pose,art.fur);return}
   const [shade,cloth,light]=art.coat, [shadow,skin,lit]=art.skin
   const side=direction==='left'||direction==='right', back=direction==='up'
   const stride=typeof pose==='number'?pose:0

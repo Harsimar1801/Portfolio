@@ -241,6 +241,9 @@ Verified the featured card, Aman’s dialogue, terminal and project panel in Chr
 
 The title, Quick Portfolio, contact views, quest summary, World Clock, chamber and Clockkeeper use one URL for the supplied PDF. Both clock exhibits display the supplied résumé’s education, skills, projects, experience and achievements, with PDF actions above the text. Chrome downloaded byte-identical copies through the title, Quick Portfolio, outdoor clock and chamber. Inspected the chamber in an emulated 390 × 844 viewport. All 43 unit tests, UI smoke checks and the production build passed.
 
+## Town cats
+Chutki, Mishti, Pixel, Nadi and Daak have distinct coats, patrols and dialogue. Approach and interact to call each cat. All 43 tests and production build passed. In-game visual review pending.
+
 
 ## Milo reply length
 

@@ -203,7 +203,7 @@ export function createTownScene(onNavigate, onPrompt = () => {}, isPaused = () =
       this.residents.mark(person,person && getJourney().questGivers.includes(person.person.id))
       if(person) {
         this.roomArt?.select(null)
-        this.setPrompt('E · TALK · '+person.person.name)
+        this.setPrompt((person.person.art.cat?'E · PSPSPSPS · ':'E · TALK · ')+person.person.name)
         return
       }
       if (this.room) {

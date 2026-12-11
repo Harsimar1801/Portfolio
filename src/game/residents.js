@@ -16,6 +16,12 @@ const field=(id,name,role,location,spawn,art,options={})=>({
   id,name,role,location,spawn,art,dialogue:location,facing:'down',look:'left',
   speed:17,radius:25,footprint:[10,6],...options,
 })
+function townCat(id,name,spawn,turn,[s,m,h,c],greeting,action,response){
+  return field(id,name,'Town Cat','town',spawn,{cat:true,fur:{s,m,h,c}},{
+    dialogue:'cat',radius:22,footprint:null,speed:22,route:[turn,spawn],shelter:spawn,
+    encounter:{greeting,action,response},
+  })
+}
 export const residents = [
   {...guide,look:'right'},
   field('engineer','Ira Menon','Software Engineer','skills',[97,115],
@@ -38,4 +44,16 @@ export const residents = [
     {dialogue:'river',route:[[554,246],[571,251],[554,246],[539,245]],shelter:[539,245]}),
   field('cat','Chutki','Town Cat','town',[271,323],{cat:true},
     {dialogue:'cat',radius:22,footprint:null,speed:22,route:[[289,332],[302,326],[289,332],[271,323]],shelter:[271,323]}),
+  townCat('mishti','Mishti',[83,226],[70,234],['#b49a88','#eedbc1','#fff4dc','#fff7eb'],
+    'Mishti rolls onto her side beside the cottage path. One paw reaches for a fallen leaf.',
+    'Wiggle the leaf','She pounces, misses, then sits on the leaf as if that was the plan.'),
+  townCat('pixel','Pixel',[278,185],[273,197],['#34374d','#555973','#9399b7','#fff1d5'],
+    'Pixel sits outside the lab, tapping a paw against a loose paving stone. Tap, tap… pause.',
+    'Tap the rhythm back','Pixel answers with three tiny taps. Your first duet!'),
+  townCat('nadi','Nadi',[602,256],[623,256],['#536883','#91acc2','#cadbea','#edf6ff'],
+    'Nadi watches the ripples below the bridge. Her tail follows something in the water.',
+    'Look over the railing','A silver fish flashes in the moonlight. Nadi chirps and bumps your elbow.'),
+  townCat('daak','Daak',[408,453],[428,458],['#966747','#d9aa77','#f2ce96','#fff4de'],
+    'Daak trots up from the post office carrying a folded scrap of paper.',
+    'Accept the delivery','Inside is a muddy paw print. Daak collects postage in chin scratches.'),
 ]

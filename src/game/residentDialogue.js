@@ -55,7 +55,14 @@ export function conversation(person) {
     inspect('Read the résumé',resumeExhibit()),{label:'Download résumé PDF',href:resumeUrl,download:true}])
   if(person.dialogue==='garden')page('start','See the flowers by the bend? I leave the middle of the path clear so people can stop and look.')
   if(person.dialogue==='river')page('start','I take the long way past the river. From the bridge you can see the glow of the workshop windows.')
-  if(person.dialogue==='cat')page('start','Chutki gives a slow blink. Her ears turn toward the path, then back to you.',[go('Blink back','blink')])
-  if(person.dialogue==='cat')page('blink','She curls her tail around her paws and lets out a quiet trill.')
+  if(person.art?.cat){
+    const {greeting,action,response}=person.encounter??{
+      greeting:'Chutki gives a slow blink. Her ears turn toward the path, then back to you.',
+      action:'Blink back',response:'She curls her tail around her paws and lets out a quiet trill.',
+    }
+    page('start',greeting,[go(action,'reply'),go('Pspspsps!','call')])
+    page('call',person.name+' perks up and pads closer. '+greeting,[go(action,'reply')])
+    page('reply',response)
+  }
   return tree
 }
