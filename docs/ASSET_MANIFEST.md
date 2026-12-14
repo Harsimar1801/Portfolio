@@ -58,3 +58,7 @@ Quick Portfolio bundles the unmodified Press Start 2P font from [Google Fonts](h
 The AEGIS shield and waveform in `src/components/ProjectFeatures.jsx` and the cart monitor in `src/game/furnishedArt.js` are original pixel-art exhibit graphics. The terminal reuses the existing workshop cart sprite.
 
 `public/assets/resume/Harsimar-Singh-Resume.pdf` is the owner-supplied résumé, copied byte for byte. The generated portfolio snapshot is retained separately.
+
+## Phase 12.1 · Technology Tower
+
+`src/components/CircuitBoard.jsx` and `src/components/TechnologyTower.jsx` contain original inline SVG boards and inventory glyphs drawn for this project. The Skills chapter also uses the existing TechnologyIcon and resident portrait artwork. No new external art or attribution requirements apply.

@@ -248,3 +248,27 @@ Chutki, Mishti, Pixel, Nadi and Daak have distinct coats, patrols and dialogue. 
 ## Milo reply length
 
 Milo gives short, question-specific answers, previews long lists, and shows requested links directly. All 44 unit tests, UI smoke checks and production build passed. Browser visual review was not performed.
+
+## Phase 12.1 · Interactive Technology Tower
+
+Quick Portfolio’s Skills chapter at `#portfolio/skills` groups all 51 skills into six selectable boards. The interrupted pass left the previous grid intact. The replacement reuses the existing chapter heading, technology emblems, Ira Menon’s animated ResidentEncounter, skill evidence matching and Project Archive routes. Select a board or its numbered label to update the list and dialogue. Select a tool for its purpose and project examples. Selecting it again restores the layer summary.
+
+`src/data/technologyTower.js` defines placement, descriptions, tool purposes, project context and dialogue. Keep the project and skill records authoritative. Tools without documented examples have an explicit empty state. Archive links open in a separate tab to preserve the tower selection.
+
+All 44 tests, UI smoke checks and the production build passed. Verified complete skill coverage and 28 project references against the route parser. Vite retained its Phaser chunk warning. The browser showed each board and label selecting its matching panel and verified arrow keys, an OpenCV selection, loaded portraits and a clean console. Chapter height held steady across category changes at 320, 390, 768 and 1440 CSS pixels. A hover rule shifted the Databases label at 320px. The final CSS cascade check in jsdom confirmed identical phone columns for both states. The browser disconnected before the final visual recheck. Mobile checks used emulated widths. Physical touch and reduced-motion playback remain unverified.
+
+[Default](screenshots/phase-12.1/default.jpg) · [Frontend](screenshots/phase-12.1/frontend.jpg) · [AI](screenshots/phase-12.1/ai.jpg) · [Cloud](screenshots/phase-12.1/cloud.jpg) · [OpenCV](screenshots/phase-12.1/inventory.jpg) · [Phone](screenshots/phase-12.1/mobile.jpg)
+
+Awaiting visual approval for Phase 12.1.
+
+## Phase 12.2 · Cinematic Project Chronicles
+
+Quick Portfolio supports optional full-screen stories at `#portfolio/projects/<id>`. Local preview at [HARSIMAR.EXE](http://localhost:5173/#portfolio/projects/harsimar-exe) uses six chapters and real portfolio development captures. AEGIS has workshop and gallery captures only. They show how the portfolio presents the project, not a running monitoring product. The development record in `src/data/projectChronicles.js` is excluded from production. Existing project entries retain their original case studies.
+
+`src/pages/QuickPortfolio.jsx` captures the gallery position and focus. `src/pages/App.jsx` and `src/data/visitState.js` handle navigation, validated URLs and reloads. `src/components/ProjectChronicle.jsx` and `src/styles/chronicle.css` render one ordered story in both modes, with native scrolling, image inspection, optional Aman Singh commentary and measured chapter progress. No new runtime dependencies.
+
+All 44 unit tests, UI smoke checks and the production build passed. The existing Phaser chunk warning remains. Verified the preview text was absent from the built JavaScript. Local Chrome checks covered gallery entry, vertical and horizontal wheel input, keyboard and button navigation, counters, progress through 100%, mode changes, commentary, image inspection, Escape, Close, reload, Back and Forward. Fixed browser fragment scrolling after history traversal and verified the original gallery offset was restored exactly. Checked desktop at 1440 × 900 and 1366 × 768, emulated touch swipes, reduced motion and both layouts at 320, 390, 430 and 844 CSS pixels wide. Chrome requested an absent favicon. Physical devices, other browser engines, screen readers and optional video and architecture media were not tested.
+
+[Introduction](screenshots/phase-12.2/intro.jpg) · [Comparison](screenshots/phase-12.2/comparison.jpg) · [Metrics](screenshots/phase-12.2/metrics.jpg) · [Conclusion](screenshots/phase-12.2/final.jpg) · [Mobile Document Mode](screenshots/phase-12.2/document.jpg)
+
+Awaiting visual approval before converting other projects. Use verified screenshots and engineering notes for each published story.

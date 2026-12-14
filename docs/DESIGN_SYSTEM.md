@@ -94,3 +94,19 @@ Count from 1% to 100% over five seconds when the intro runs. The meter tracks in
 ## AEGIS exhibit
 
 Use a midnight-blue field, cyan waveform and muted-gold shield. Keep the shield illustration separate from the optional product screenshot. Use separate headings for confirmed and planned capabilities in both views.
+
+## Technology Tower · Quick Portfolio Skills
+
+Use one native button for each board, connector and numbered label. Keep the six silhouettes distinct on a shared 160 × 66 SVG grid. Use stepped midnight-blue edges, muted brass contacts and cyan traces. A raised board, gold pointer and highlighted label mark selection. Keyboard focus has a separate visible outline. Up, Down, Home and End move between layers. Inventory items toggle between a purpose statement and the layer overview.
+
+Keep the inventory beside the tower on desktop and beneath it through 820px. Place the panels in the same grid cell so the tallest inventory reserves space. Reuse Ira’s existing portrait frames and a single contextual line. Pause ambient motion offscreen and disable animation under reduced motion. Hover may change color and elevation while keeping the touch target and label in place.
+
+## Project Chronicles · Quick Portfolio Projects
+
+Let unaltered project captures lead against a midnight blueprint grid. Keep pixel type for headings and ordinary readable type for explanations. Use muted gold for progress and corner ticks, cyan for chapter cues, and keep the inventor in the footer with optional commentary. Leave a glimpse of the following chapter on the horizontal track. Keep navigation outside the scroll area and respect reduced motion. Document Mode stacks the same content in reading order.
+
+To opt a published project into the viewer, add an ordered `chapters` array to its record in `src/data/projects.js`. Keep status, stack and optional `github` and `liveDemo` on that record. Use `src/data/projectChronicles.js` as the development example. Put published media in public assets, outside the development screenshot directory.
+
+- Each chapter uses `layout`, `title`, optional `description`, `dialogue` and `media`. Layouts are `intro`, `image`, `comparison`, `text-image`, `architecture`, `metrics` and `conclusion`.
+- Each image or diagram uses `src`, descriptive `alt` and optional `caption`. For comparisons, order the captures and identify each state in the captions. Video entries use `type: 'video'` with optional `poster` and a `captions` text-track URL.
+- Use `metrics` entries with `value` and `label` only for verified results. Explicitly identify planned work. Leave links empty when unavailable.

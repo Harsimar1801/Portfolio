@@ -1,22 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../data/profile.js'
 import { resumeFilename, resumeUrl } from '../data/resume.js'
-import { projects } from '../data/projects.js'
-import { skills } from '../data/skills.js'
+import { galleryProjects as projects, storyFor, storyHash } from '../data/projectChronicles.js'
+import ProjectChronicle from '../components/ProjectChronicle.jsx'
 import { achievements } from '../data/achievements.js'
-import { associatedProjects } from '../data/skillEvidence.js'
 import { roomExhibits } from '../game/interiors.js'
 import { roomLayouts } from '../game/roomLayouts.js'
 import valley from '../assets/moonlit-valley.webp'
 import adventurer from '../assets/moonlit-adventurer.webp'
 import developerPortrait from '../assets/harsimar-portrait.png'
 import { chapters, Chapter, ChapterHeading, PixelButton, PixelCard, PixelNavigation, PixelPanel, Portrait, ResidentEncounter, RoomItem } from '../components/JournalUI.jsx'
-import TechnologyIcon from '../components/TechnologyIcon.jsx'
+import TechnologyTower from '../components/TechnologyTower.jsx'
 import ProjectFeatures, { MonitoringArtwork } from '../components/ProjectFeatures.jsx'
 import '../styles/professional.css'
 import '../styles/journal-landscape.css'
+import '../styles/technology-tower.css'
 
-const groups = [...new Set(skills.map(skill => skill.category))]
 const exhibits = roomExhibits('projects')
 const projectArt = new Map(exhibits.map(exhibit => [
   exhibit.project.id,roomLayouts.projects.stations.find(station => station.accepts(exhibit))?.preview,
@@ -28,7 +27,7 @@ function ResumeLink({short=false}) {
 function ProfileLinks() {
   return <>{['linkedin','github'].filter(key=>profile.contact[key]).map(key=><a key={key} href={profile.contact[key]} target="_blank" rel="noreferrer">{key==='linkedin'?'LinkedIn':'GitHub'} ↗</a>)}</>
 }
-function ProjectExhibitionCard({project}) {
+function ProjectExhibitionCard({project, onOpen}) {
   const [failedImage,setFailedImage]=useState(null)
   const frame=projectArt.get(project.id)
   const monitor = project.artwork === 'monitor'
@@ -39,24 +38,22 @@ function ProjectExhibitionCard({project}) {
     <div className="qp-card-body"><div className="qp-project-meta"><span>{project.category}</span><small>{project.status}</small></div>
     <h3>{project.title}</h3>{project.subtitle && <p className="qp-project-subtitle">{project.subtitle}</p>}<p>{project.shortDescription}</p>
     {!!project.technologies.length && <ul className="qp-tags">{project.technologies.map(t=><li key={t}>{t}</li>)}</ul>}
+    {project.chapters?.length ? <a className="chronicle-entry" href={storyHash(project.id)}
+      onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+        event.preventDefault()
+        onOpen(project.id, event.currentTarget)
+      }}>Open case study <span aria-hidden="true">→</span></a> :
     <details><summary>Case study</summary><p>{project.detailedDescription || project.description}</p>
     <ProjectFeatures project={project} heading="h4"/>
-    <div className="qp-links">{project.github && <a href={project.github}>GitHub ↗</a>}{project.liveDemo && <a href={project.liveDemo}>Live demo ↗</a>}</div></details></div>
+    <div className="qp-links">{project.github && <a href={project.github}>GitHub ↗</a>}{project.liveDemo && <a href={project.liveDemo}>Live demo ↗</a>}</div></details>}</div>
   </PixelCard>
 }
-function ProjectSection() {
+function ProjectSection({onOpen}) {
   const [all,setAll]=useState(!projects.some(p=>p.featured))
   return <Chapter room="projects"><div className="qp-section-head"><h3>Project exhibitions</h3>
     <div className="qp-switch" aria-label="Project filter" role="group"><button aria-pressed={!all} onClick={()=>setAll(false)}>Featured</button><button aria-pressed={all} onClick={()=>setAll(true)}>All projects</button></div></div>
-    <div className="qp-cards">{projects.filter(p=>all||p.featured).map(p=><ProjectExhibitionCard key={p.id} project={p}/>)}</div></Chapter>
-}
-function TechnologyInventory() {
-  return <Chapter room="skills"><div className="qp-skills">{groups.map(category=>{
-    const members=skills.filter(s=>s.category===category)
-    const evidence=[...new Set(members.flatMap(s=>associatedProjects(s,projects)))]
-    return <PixelCard key={category}><h3><TechnologyIcon category={category}/>{category}</h3><ul className="qp-tags">{members.map(s=><li key={s.id}>{s.name}</li>)}</ul>
-      {!!evidence.length && <details><summary>Related projects ({evidence.length})</summary><ul>{evidence.map(p=><li key={p.id}>{p.title} · {p.status.toLowerCase()}</li>)}</ul></details>}</PixelCard>
-  })}</div></Chapter>
+    <div className="qp-cards">{projects.filter(p=>all||p.featured).map(p=><ProjectExhibitionCard key={p.id} project={p} onOpen={onOpen}/>)}</div></Chapter>
 }
 function JourneyTimeline({title,entries}) {
   return <div><h3>{title}</h3><ol className="qp-timeline">{entries.map(e=><li key={e.id}><h4>{e.title}</h4><p>{e.description}</p></li>)}</ol></div>
@@ -122,12 +119,22 @@ function ClosingChapter() {
   return <footer><div className="qp-signoff"><Portrait person={chapters.town.person}/><div><a href="#title" className="qp-brand" aria-label="HARSIMAR.EXE main menu">HARSIMAR<span>.EXE</span></a>
     <p>Thanks for visiting my town.</p></div></div><div className="qp-links"><ProfileLinks/><a href="#portfolio">Back to top ↑</a><a href="#town">Explore my world ↗</a><ResumeLink/></div></footer>
 }
-export default function QuickPortfolio({section}) {
+export default function QuickPortfolio({section, projectId, onOpenStory, onCloseStory}) {
+  const story = storyFor(projectId)
+  const previousStory = useRef(null)
+  const source = useRef(null)
+  function openStory(id, link) {
+    source.current = { link, top: root.current.scrollTop, rect: link.closest('article').getBoundingClientRect() }
+    onOpenStory(id)
+  }
   const root=useRef(null)
   const [active,setActive]=useState(section||'town')
   useEffect(()=>{
     const previous=document.title
-    document.title=profile.name+' — Developer Portfolio'
+    document.title=story ? story.title+' · Project Chronicle' : profile.name+' — Developer Portfolio'
+    return ()=>{document.title=previous}
+  },[story])
+  useEffect(()=>{
     const scroller=root.current
     let frame=0
     function track() {
@@ -141,15 +148,29 @@ export default function QuickPortfolio({section}) {
     function schedule(){if(!frame)frame=requestAnimationFrame(track)}
     scroller.addEventListener('scroll',schedule,{passive:true})
     window.addEventListener('resize',schedule)
-    return ()=>{cancelAnimationFrame(frame);scroller.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.title=previous}
+    return ()=>{cancelAnimationFrame(frame);scroller.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)}
   },[])
   useEffect(()=>{
+    const returning = previousStory.current && !story
+    previousStory.current = story
+    if (story) return
+    if (returning && source.current) {
+      // History traversal can scroll to the section anchor after popstate.
+      const {top, link} = source.current
+      const frame = requestAnimationFrame(() => {
+        root.current.scrollTo({ top, behavior: 'instant' })
+        link.focus({preventScroll: true})
+      })
+      return () => cancelAnimationFrame(frame)
+    }
     const target=document.getElementById(section?'portfolio/'+section:'portfolio')
     target?.scrollIntoView?.({block:'start'})
-  },[section])
+  },[section,story])
   return <div ref={root} className="qp"><div className="qp-landscape" aria-hidden="true"/><a className="qp-skip" href="#portfolio/projects">Skip to projects</a>
     <PixelNavigation active={active}><ResumeLink short/><PixelButton href="#town">Explore world ↗</PixelButton></PixelNavigation>
-    <main><Hero/><About/><TechnologyInventory/><ProjectSection/>
+    <main><Hero/><About/><TechnologyTower/><ProjectSection onOpen={openStory}/>
     <Chapter room="achievements"><div className="qp-awards">{achievements.map(record=><AchievementFrame key={record.id} record={record}/>)}</div></Chapter>
-    <Contact/><ResumeChapter/></main><ClosingChapter/></div>
+    <Contact/><ResumeChapter/></main><ClosingChapter/>
+    {story && <ProjectChronicle key={story.id} project={story} origin={source.current?.rect} onClose={onCloseStory}/>}
+  </div>
 }

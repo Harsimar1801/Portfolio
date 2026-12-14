@@ -1,4 +1,5 @@
 import QuickPortfolio from './QuickPortfolio.jsx'
+import { storyHash } from '../data/projectChronicles.js'
 import { useCallback, useEffect, useState } from 'react'
 import BootIntro from '../components/BootIntro.jsx'
 import TitleScreen from '../components/TitleScreen.jsx'
@@ -44,7 +45,7 @@ export default function App({ GameComponent = GamePage }) {
   useEffect(() => {
     if (!bootComplete) return
     let route = screen === 'title' ? '#title' : '#town'
-    if (screen === 'professional') route = selectedSection ? '#portfolio/' + selectedSection : '#portfolio'
+    if (screen === 'professional') route = selectedProject ? storyHash(selectedProject) : selectedSection ? '#portfolio/' + selectedSection : '#portfolio'
     else if (portfolioOpen) route = `#${selectedSection}${selectedSection === 'projects' && selectedProject ? `/${encodeURIComponent(selectedProject)}` : ''}`
     saveSession(VISIT_KEY, { route })
   }, [bootComplete, screen, portfolioOpen, selectedSection, selectedProject])
@@ -52,6 +53,18 @@ export default function App({ GameComponent = GamePage }) {
   function selectProject(id) {
     setSelectedProject(id)
     updateHash(`projects/${encodeURIComponent(id)}`)
+  }
+
+  function openChronicle(id) {
+    window.history.pushState({ fromGallery: true }, '', storyHash(id))
+    setSelectedSection('projects')
+    setSelectedProject(id)
+  }
+
+  function closeChronicle() {
+    if (window.history.state?.fromGallery) return window.history.back()
+    updateHash('portfolio/projects', true)
+    setSelectedProject(null)
   }
 
   function updateHash(id = '', replace = false) {
@@ -104,11 +117,12 @@ export default function App({ GameComponent = GamePage }) {
     playUiTone(next, 'select')
   }
 
-  if (screen === 'professional') return <QuickPortfolio section={selectedSection} />
+  if (screen === 'professional') return <QuickPortfolio section={selectedSection} projectId={selectedProject}
+    onOpenStory={openChronicle} onCloseStory={closeChronicle}/>
 
   return <>
     {screen === 'title' && (bootReady || bootComplete) && <div inert={!bootComplete} aria-hidden={!bootComplete || undefined}>
-      <TitleScreen disabled={!bootComplete} onNewGame={openGame} onPortfolio={() => { updateHash('portfolio'); setSelectedSection(null); setScreen('professional') }} soundEnabled={soundEnabled} onToggleSound={toggleSound} />
+      <TitleScreen disabled={!bootComplete} onNewGame={openGame} onPortfolio={() => { updateHash('portfolio'); setSelectedSection(null); setSelectedProject(null); setScreen('professional') }} soundEnabled={soundEnabled} onToggleSound={toggleSound} />
     </div>}
     {screen === 'game' && <GameComponent arrival={arrival} selectedProject={selectedProject} onSelectProject={selectProject} assistantOpen={chatOpen} onTitle={openTitle} onPortfolio={() => openPortfolio()} onSection={openPortfolio} portfolioOpen={portfolioOpen} selectedSection={selectedSection} onSelectSection={selectSection} onClosePortfolio={closePortfolio} soundEnabled={soundEnabled} onToggleSound={toggleSound} />}
     {!bootComplete && <BootIntro onReady={revealTitle} onComplete={finishBoot} />}
